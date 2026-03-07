@@ -41,7 +41,7 @@ function Login() {
           <div className="input-group">
             <div className="label-row">
               <label htmlFor="password">Slaptažodis</label>
-              <a href="#" className="forgot-link">Pamiršote?</a>
+              <a href="/forgot-password" className="forgot-link">Pamiršote?</a>
             </div>
             <input
               id="password"

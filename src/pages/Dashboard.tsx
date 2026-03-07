@@ -31,7 +31,7 @@ function Dashboard() {
           <a href="#">Sensoriai</a>
           <a href="#">Įvykiai</a>
           <a href="#">Naudotojai</a>
-          <a href="#">Nustatymai</a>
+          <a href="/settings">Nustatymai</a>
         </nav>
 
         <div className="sidebar-footer">
