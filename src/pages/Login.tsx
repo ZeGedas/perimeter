@@ -12,7 +12,7 @@ function Login() {
 
     console.log("LOGIN:", email, password);
 
-    navigate("/main");
+    navigate("/dashboard");
   };
 
   return (

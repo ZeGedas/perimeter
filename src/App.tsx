@@ -1,10 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
-function Main() {
-  return <h1 style={{ color: "white", textAlign: "center", marginTop: "40px" }}>Main page</h1>;
-}
+import Dashboard from "./pages/Dashboard";
 
 function App() {
   return (
@@ -12,7 +9,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/main" element={<Main />} />
+        <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </BrowserRouter>
   );
