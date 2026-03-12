@@ -1,0 +1,173 @@
+/* SidebarLayout.css */
+
+.layout-container {
+  display: flex;
+  height: 100vh; /* Fiksuotas aukštis visam langui */
+  width: 100vw;
+  overflow: hidden; /* Neleidžia visam body scrollinti */
+  background: #0b1120;
+}
+
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  height: 100vh; /* Būtina, kad justify-content: space-between veiktų */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.95); /* Šiek tiek tamsesnis, kad nesimatytų turinio po apačia */
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  transition: transform 0.3s ease, left 0.3s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0; /* Neleidžia susispausti logotipui */
+}
+
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: white;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+  font-size: 18px;
+  color: white;
+  line-height: 1.2;
+}
+
+.sidebar-brand span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 32px 0;
+  flex-grow: 1; /* Užpildo laisvą vietą tarp logo ir footerio */
+  overflow-y: auto; /* Jei nuorodų bus per daug, jos scrollinsis viduje */
+}
+
+/* Paslepiame scrollbarą navigacijoje, kad atrodytų švariau */
+.sidebar-nav::-webkit-scrollbar {
+  width: 0;
+}
+
+.sidebar-nav a {
+  text-decoration: none;
+  color: #cbd5e1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  transition: 0.2s ease;
+  font-weight: 500;
+  display: block;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+  background: rgba(37, 99, 235, 0.18);
+  color: white;
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cbd5e1;
+  font-size: 14px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0; /* Užtikrina, kad footeris niekada nesusispaustų */
+}
+
+.system-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.system-status.online {
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+}
+
+/* Dešinioji pusė (turinys) */
+.main-content {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto; /* Tik turinys scrollinasi */
+  position: relative;
+}
+
+/* MOBILUS VALDYMAS */
+.mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1001;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  width: 45px;
+  height: 45px;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 99;
+}
+
+@media (max-width: 900px) {
+  .mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -280px; /* Paslėpta */
+    height: 100vh;
+    z-index: 1000;
+  }
+
+  .sidebar.open {
+    left: 0; /* Išlenda kaip modalas */
+  }
+
+  .layout-container {
+    display: block; /* Turiniui leidžiame užimti visą plotį po šonu */
+  }
+  
+  .main-content {
+    width: 100%;
+  }
+}
