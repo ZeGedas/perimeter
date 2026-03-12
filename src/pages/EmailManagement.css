@@ -1,7 +1,6 @@
 .email-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 280px 1fr;
   background: linear-gradient(135deg, #0f172a 0%, #111827 45%, #0b1220 100%);
   color: #e5e7eb;
 }

@@ -53,31 +53,6 @@ function EventMapPage() {
 
   return (
     <div className="map-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-badge">P</div>
-          <div>
-            <h2>PERIMETER</h2>
-            <span>Security Platform</span>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav">
-          <Link to="/dashboard">Pagrindinis</Link>
-          <Link className="active" to="/perimeter-map">Perimetro žemėlapis</Link>
-          <a href="#sensoriai">Sensoriai</a>
-          <a href="#ivykiai">Įvykiai</a>
-          <a href="#naudotojai">Naudotojai</a>
-          <a href="/settings">Nustatymai</a>
-          <a href="/">Atsijungti</a>
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="system-status online"></div>
-          <span>Sistema aktyvi</span>
-        </div>
-      </aside>
-
       <main className="map-content">
         <header className="topbar">
           <div>

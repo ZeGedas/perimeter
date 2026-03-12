@@ -12,31 +12,6 @@ function EmailRecipients() {
 
   return (
     <div className="email-page">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-badge">P</div>
-          <div>
-            <h2>PERIMETER</h2>
-            <span>Security Platform</span>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav">
-          <a href="/Dashboard">Pagrindinis</a>
-          <a href="/perimeter-map">Perimetro žemėlapis</a>
-          <a href="#">Sensoriai</a>
-          <a href="#">Įvykiai</a>
-          <a href="#">Naudotojai</a>
-          <a className="active" href="/settings">Nustatymai</a>
-          <a href="/">Atsijungti</a>
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="system-status online"></div>
-          <span>Sistema aktyvi</span>
-        </div>
-      </aside>
-
       <main className="email-content">
         <header className="topbar">
           <div>
