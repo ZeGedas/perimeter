@@ -16,11 +16,12 @@ function Settings() {
 
         <nav className="sidebar-nav">
           <NavLink to="/dashboard">Pagrindinis</NavLink>
-          <a href="#">Perimetro žemėlapis</a>
+          <a href="/perimeter-map">Perimetro žemėlapis</a>
           <a href="#">Sensoriai</a>
           <a href="#">Įvykiai</a>
           <a href="#">Naudotojai</a>
           <NavLink to="/settings">Nustatymai</NavLink>
+          <a href="/">Atsijungti</a>
         </nav>
 
         <div className="sidebar-footer">
@@ -54,6 +55,27 @@ function Settings() {
                 </div>
                 <NavLink to="/settings/change-password" className="settings-link-btn">
                   Keisti slaptažodį
+                </NavLink>
+              </div>
+            </div>
+          </article>
+
+          <article className="panel settings-card">
+            <div className="panel-header">
+              <div>
+                <h2>El. pašto valdymas</h2>
+                <span>Valdykite gavėjus</span>
+              </div>
+            </div>
+
+            <div className="settings-list">
+              <div className="settings-item">
+                <div>
+                  <strong>El. pašto nustatymai</strong>
+                  <p></p>
+                </div>
+                <NavLink to="/email-management/recipients" className="settings-link-btn">
+                  Atidaryti
                 </NavLink>
               </div>
             </div>

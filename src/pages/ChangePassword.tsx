@@ -42,6 +42,7 @@ function ChangePassword() {
           <a href="#">Įvykiai</a>
           <a href="#">Naudotojai</a>
           <NavLink to="/settings">Nustatymai</NavLink>
+          <a href="/">Atsijungti</a>
         </nav>
 
         <div className="sidebar-footer">

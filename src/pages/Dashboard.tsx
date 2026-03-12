@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./Dashboard.css";
 
 function Dashboard() {
@@ -27,11 +28,12 @@ function Dashboard() {
 
         <nav className="sidebar-nav">
           <a className="active" href="/Dashboard">Pagrindinis</a>
-          <a href="#">Perimetro žemėlapis</a>
+          <a href="/perimeter-map">Perimetro žemėlapis</a>
           <a href="#">Sensoriai</a>
           <a href="#">Įvykiai</a>
           <a href="#">Naudotojai</a>
           <a href="/settings">Nustatymai</a>
+          <a href="/">Atsijungti</a>
         </nav>
 
         <div className="sidebar-footer">
@@ -112,7 +114,7 @@ function Dashboard() {
             </div>
 
             <div className="action-list">
-              <button className="action-btn">Atidaryti perimetro žemėlapį</button>
+              <Link to="/perimeter-map" className="action-btn">Atidaryti perimetro žemėlapį</Link>
               <button className="action-btn">Peržiūrėti incidentus</button>
               <button className="action-btn">Aktyvuoti patruliavimą</button>
               <button className="action-btn">Generuoti dienos suvestinę</button>

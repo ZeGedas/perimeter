@@ -6,6 +6,9 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Settings from "./pages/Settings";
 import ChangePassword from "./pages/ChangePassword";
+import PerimeterMapPage from "./pages/PerimeterMapPage";
+import EventMapPage from "./pages/EventMapPage";
+import EmailRecipients from "./pages/EmailRecipients";
 
 function App() {
   return (
@@ -18,6 +21,9 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/change-password" element={<ChangePassword />} />
+        <Route path="/perimeter-map" element={<PerimeterMapPage />} />
+        <Route path="/events/:eventId/map" element={<EventMapPage />} />
+        <Route path="/email-management/recipients" element={<EmailRecipients />} />
       </Routes>
     </BrowserRouter>
   );
