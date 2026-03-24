@@ -4,15 +4,15 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 import { DronasModule } from './dronas/dronas.module';
-import { DronoBusenaModule } from './drono_busena/drono_busena.module';
-import { IvykisModule } from './ivykis/ivykis.module';
-import { NaudotojasModule } from './naudotojas/naudotojas.module';
-import { PranesimasModule } from './pranesimas/pranesimas.module';
-import { RoleModule } from './role/role.module';
-import { SensoriusModule } from './sensorius/sensorius.module';
-import { StatusasModule } from './statusas/statusas.module';
-import { TeritorijaModule } from './teritorija/teritorija.module';
 import { VaizdoIrasasModule } from './vaizdo_irasas/vaizdo_irasas.module';
+import { TeritorijaModule } from './teritorija/teritorija.module';
+import { StatusasModule } from './statusas/statusas.module';
+import { SensoriusModule } from './sensorius/sensorius.module';
+import { RoleModule } from './role/role.module';
+import { PranesimasModule } from './pranesimas/pranesimas.module';
+import { NaudotojasModule } from './naudotojas/naudotojas.module';
+import { IvykisModule } from './ivykis/ivykis.module';
+import { DronoBusenaModule } from './drono_busena/drono_busena.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({

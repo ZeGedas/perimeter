@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { DronoBusena } from '../drono_busena/drono_busena.entity';
-import { Naudotojas } from '../naudotojas/naudotojas.entity';
+import { DronoBusena } from '../../drono_busena/entities/drono_busena.entity';
+import { Naudotojas } from '../../naudotojas/entities/naudotojas.entity';
 
 @Entity('dronas')
 export class Dronas {

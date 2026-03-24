@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { Statusas } from '../statusas/statusas.entity';
-import { Teritorija } from '../teritorija/teritorija.entity';
+import { Statusas } from '../../statusas/entities/statusas.entity';
+import { Teritorija } from '../../teritorija/entities/teritorija.entity';
 
 @Entity('sensorius')
 export class Sensorius {
