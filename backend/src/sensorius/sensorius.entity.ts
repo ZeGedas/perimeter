@@ -1,0 +1,29 @@
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Statusas } from '../statusas/statusas.entity';
+import { Teritorija } from '../teritorija/teritorija.entity';
+
+@Entity('sensorius')
+export class Sensorius {
+  @PrimaryGeneratedColumn()
+  daviklioID: number;
+
+  @Column({ length: 50, nullable: true })
+  tipas: string;
+
+  @Column({ length: 255, nullable: true })
+  koordinates: string;
+
+  @Column()
+  fk_statusas: number;
+
+  @Column()
+  fk_teritorija: number;
+
+  @ManyToOne(() => Statusas)
+  @JoinColumn({ name: 'fk_statusas' })
+  statusas: Statusas;
+
+  @ManyToOne(() => Teritorija)
+  @JoinColumn({ name: 'fk_teritorija' })
+  teritorija: Teritorija;
+}

@@ -1,9 +1,45 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm'; // PRIDĖK ŠITĄ
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+import { DronasModule } from './dronas/dronas.module';
+import { DronoBusenaModule } from './drono_busena/drono_busena.module';
+import { IvykisModule } from './ivykis/ivykis.module';
+import { NaudotojasModule } from './naudotojas/naudotojas.module';
+import { PranesimasModule } from './pranesimas/pranesimas.module';
+import { RoleModule } from './role/role.module';
+import { SensoriusModule } from './sensorius/sensorius.module';
+import { StatusasModule } from './statusas/statusas.module';
+import { TeritorijaModule } from './teritorija/teritorija.module';
+import { VaizdoIrasasModule } from './vaizdo_irasas/vaizdo_irasas.module';
+import { AuthModule } from './auth/auth.module';
+
 @Module({
-  imports: [],
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'mysql',
+      host: 'localhost',
+      port: 3306,
+      username: 'root',
+      password: 'root',
+      database: 'test_pvp1',
+      autoLoadEntities: true,
+      synchronize: false,
+    }),
+    
+    DronasModule, 
+    DronoBusenaModule, 
+    IvykisModule, 
+    NaudotojasModule, 
+    PranesimasModule, 
+    RoleModule, 
+    SensoriusModule, 
+    StatusasModule, 
+    TeritorijaModule, 
+    VaizdoIrasasModule, 
+    AuthModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

@@ -1,0 +1,38 @@
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Role } from '../role/role.entity';
+import { Teritorija } from '../teritorija/teritorija.entity';
+
+@Entity('naudotojas')
+export class Naudotojas {
+  @PrimaryGeneratedColumn()
+  vartotojoID: number;
+
+  @Column({ length: 100, nullable: true })
+  vardas: string;
+
+  @Column({ length: 100, nullable: true })
+  pavarde: string;
+
+  @Column({ length: 255, nullable: true })
+  el_pastas: string;
+
+  @Column({ length: 255, nullable: true })
+  slaptazodis: string;
+
+  @Column({ length: 50, nullable: true })
+  tel_numeris: string;
+
+  @Column()
+  fk_role: number;
+
+  @Column({ nullable: true })
+  fk_teritorija: number;
+
+  @ManyToOne(() => Role)
+  @JoinColumn({ name: 'fk_role' })
+  role: Role;
+
+  @ManyToOne(() => Teritorija)
+  @JoinColumn({ name: 'fk_teritorija' })
+  teritorija: Teritorija;
+}
