@@ -2,18 +2,54 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
+const API_URL = "http://localhost:3000";
+
 function Register() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    console.log("REGISTER:", fullName, email, password);
+    const parts = fullName.trim().split(" ");
+    const vardas = parts[0] || "";
+    const pavarde = parts.slice(1).join(" ") || "";
 
-    navigate("/");
+    try {
+      const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          vardas,
+          pavarde,
+          el_pastas: email,
+          slaptazodis: password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registracija nepavyko");
+      }
+
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      navigate("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Įvyko klaida");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -61,8 +97,10 @@ function Register() {
             />
           </div>
 
-          <button type="submit" className="primary-btn">
-            Registruotis
+          {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
+
+          <button type="submit" className="primary-btn" disabled={loading}>
+            {loading ? "Registruojama..." : "Registruotis"}
           </button>
         </form>
 

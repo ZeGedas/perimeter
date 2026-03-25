@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { Role } from '../../role/entities/role.entity';
-import { Teritorija } from '../../teritorija/entities/teritorija.entity';
+//import { Role } from '../../role/entities/role.entity';
+//import { Teritorija } from '../../teritorija/entities/teritorija.entity';
 
 @Entity('naudotojas')
 export class Naudotojas {
@@ -28,11 +28,11 @@ export class Naudotojas {
   @Column({ nullable: true })
   fk_teritorija: number;
 
-  @ManyToOne(() => Role)
+  /*@ManyToOne(() => Role)
   @JoinColumn({ name: 'fk_role' })
   role: Role;
 
   @ManyToOne(() => Teritorija)
   @JoinColumn({ name: 'fk_teritorija' })
-  teritorija: Teritorija;
+  teritorija: Teritorija;*/
 }

@@ -2,17 +2,47 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
+const API_URL = "http://localhost:3000";
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    console.log("LOGIN:", email, password);
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          el_pastas: email,
+          slaptazodis: password,
+        }),
+      });
 
-    navigate("/dashboard");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Prisijungti nepavyko");
+      }
+
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Įvyko klaida");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -52,8 +82,10 @@ function Login() {
             />
           </div>
 
-          <button type="submit" className="primary-btn">
-            Prisijungti
+          {error && <p style={{ color: "red", margin: 0 }}>{error}</p>}
+
+          <button type="submit" className="primary-btn" disabled={loading}>
+            {loading ? "Jungiama..." : "Prisijungti"}
           </button>
         </form>
 
