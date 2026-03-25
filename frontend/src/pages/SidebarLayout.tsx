@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./SidebarLayout.css";
 
 interface Props {
@@ -9,8 +9,15 @@ interface Props {
 function SidebarLayout({ children }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const toggleSidebar = () => setIsOpen(!isOpen);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  };
 
   return (
     <div className="layout-container">
@@ -62,7 +69,13 @@ function SidebarLayout({ children }: Props) {
           >
             Nustatymai
           </Link>
-          <Link to="/" className="logout">Atsijungti</Link>
+          <button
+            type="button"
+            className="sidebar-logout-btn"
+            onClick={handleLogout}
+          >
+            Atsijungti
+          </button>
         </nav>
 
         <div className="sidebar-footer">

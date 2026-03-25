@@ -11,6 +11,7 @@ import EventMapPage from "./pages/EventMapPage";
 import EmailRecipients from "./pages/EmailRecipients";
 import DroneMode from "./pages/DroneMode";
 import SidebarLayout from "./pages/SidebarLayout";
+import ProtectedRoute from "./pages/ProtectedRoute";
 
 function AppContent() {
   const location = useLocation();
@@ -28,15 +29,15 @@ function AppContent() {
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/settings/change-password" element={<ChangePassword />} />
-      <Route path="/perimeter-map" element={<PerimeterMapPage />} />
-      <Route path="/events/:eventId/map" element={<EventMapPage />} />
-      <Route path="/email-management/recipients" element={<EmailRecipients />} />
-      <Route path="/drone-mode" element={<DroneMode />} />
+      <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/settings/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
+      <Route path="/perimeter-map" element={<ProtectedRoute><PerimeterMapPage /></ProtectedRoute>} />
+      <Route path="/events/:eventId/map" element={<ProtectedRoute><EventMapPage /></ProtectedRoute>} />
+      <Route path="/email-management/recipients" element={<ProtectedRoute><EmailRecipients /></ProtectedRoute>} />
+      <Route path="/drone-mode" element={<ProtectedRoute><DroneMode /></ProtectedRoute>} />
     </Routes>
   );
 
