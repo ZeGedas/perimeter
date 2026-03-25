@@ -95,4 +95,25 @@ export class AuthService {
       },
     };
   }
+
+  async changePassword(userId: number, currentPassword: string, newPassword: string) {
+    const user = await this.naudotojasService.findOne(userId);
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.slaptazodis,
+    );
+
+    if (!isCurrentPasswordValid) {
+      throw new UnauthorizedException('Dabartinis slaptažodis neteisingas');
+    }
+
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+    await this.naudotojasService.update(userId, {
+      slaptazodis: hashedNewPassword,
+    });
+
+    return { message: 'Slaptažodis sėkmingai pakeistas' };
+  }
 }
