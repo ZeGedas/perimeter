@@ -200,3 +200,17 @@ body,
     font-size: 28px;
   }
 }
+.auth-status-message {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-status-message.success {
+  color: #0f172a;
+}
+
+.auth-status-message.error {
+  color: #b91c1c;
+}

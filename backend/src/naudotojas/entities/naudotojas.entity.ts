@@ -35,4 +35,10 @@ export class Naudotojas {
   @ManyToOne(() => Teritorija)
   @JoinColumn({ name: 'fk_teritorija' })
   teritorija: Teritorija;*/
+
+  @Column({ nullable: true, length: 255 })
+  resetPasswordToken: string;
+
+  @Column({ type: 'datetime', nullable: true })
+  resetPasswordExpires: Date | null;
 }

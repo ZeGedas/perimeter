@@ -1,27 +1,63 @@
-import { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./Login.css";
+
+const API_URL = "http://localhost:3000";
 
 function ResetPassword() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const email = useMemo(() => {
-    return (location.state as { email?: string } | null)?.email ?? "naudotojas@imone.lt";
-  }, [location.state]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStatus("");
 
-    if (password !== confirmPassword) {
-      alert("Slaptažodžiai nesutampa.");
+    if (!token) {
+      setStatus("Nerastas slaptažodžio atkūrimo žetonas.");
       return;
     }
 
-    console.log("PASSWORD_RESET_CONFIRM:", email, password);
-    navigate("/");
+    if (password !== confirmPassword) {
+      setStatus("Slaptažodžiai nesutampa.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/reset-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          token,
+          newPassword: password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Nepavyko atnaujinti slaptažodžio");
+      }
+
+      setStatus("Slaptažodis sėkmingai pakeistas. Nukreipiama...");
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1500);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Įvyko klaida");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -32,9 +68,7 @@ function ResetPassword() {
         <div className="auth-header">
           <div className="auth-badge">Perimetro apsaugos sistema</div>
           <h1>Naujas slaptažodis</h1>
-          <p>
-            Paskyrai <strong>{email}</strong> nustatykite naują slaptažodį.
-          </p>
+          <p>Nustatykite naują slaptažodį savo paskyrai.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
@@ -60,8 +94,10 @@ function ResetPassword() {
             />
           </div>
 
-          <button type="submit" className="primary-btn">
-            Išsaugoti naują slaptažodį
+          {status && <p className="auth-status-message">{status}</p>}
+
+          <button type="submit" className="primary-btn" disabled={loading}>
+            {loading ? "Saugoma..." : "Išsaugoti naują slaptažodį"}
           </button>
         </form>
 

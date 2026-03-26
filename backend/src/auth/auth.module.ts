@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { NaudotojasModule } from '../naudotojas/naudotojas.module';
+import { MailService } from './mail.service';
 
 @Module({
   imports: [
@@ -26,6 +27,6 @@ import { NaudotojasModule } from '../naudotojas/naudotojas.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, MailService],
 })
 export class AuthModule {}

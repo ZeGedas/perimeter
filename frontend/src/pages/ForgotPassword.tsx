@@ -2,14 +2,53 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
+const API_URL = "http://localhost:3000";
+
 function ForgotPassword() {
   const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("PASSWORD_RESET_REQUEST:", email);
-    navigate("/reset-password", { state: { email } });
+    setStatus("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          el_pastas: email,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Nepavyko išsiųsti atkūrimo užklausos");
+      }
+
+      // Development shortcut: backend returns resetUrl
+      /*if (data.resetUrl) {
+        const url = new URL(data.resetUrl);
+        const token = url.searchParams.get("token");
+
+        if (token) {
+          navigate(`/reset-password?token=${encodeURIComponent(token)}`);
+          return;
+        }
+      }*/
+
+      setStatus(data.message || "Patikrinkite savo el. paštą.");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Įvyko klaida");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,8 +74,10 @@ function ForgotPassword() {
             />
           </div>
 
-          <button type="submit" className="primary-btn">
-            Tęsti
+          {status && <p className="auth-status-message">{status}</p>}
+
+          <button type="submit" className="primary-btn" disabled={loading}>
+            {loading ? "Siunčiama..." : "Tęsti"}
           </button>
         </form>
 

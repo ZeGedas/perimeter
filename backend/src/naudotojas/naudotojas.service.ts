@@ -69,4 +69,14 @@ export class NaudotojasService {
     await this.naudotojasRepository.remove(naudotojas);
     return { message: `Naudotojas su ID ${id} ištrintas` };
   }
+
+  async save(user: Naudotojas) {
+    return await this.naudotojasRepository.save(user);
+  }
+
+  async findByResetToken(token: string) {
+    return await this.naudotojasRepository.findOne({
+      where: { resetPasswordToken: token },
+    });
+  }
 }

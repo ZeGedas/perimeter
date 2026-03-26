@@ -5,15 +5,20 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { randomBytes } from 'node:crypto';
 import { NaudotojasService } from '../naudotojas/naudotojas.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { MailService } from './mail.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly naudotojasService: NaudotojasService,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -26,7 +31,7 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(registerDto.slaptazodis, 10);
 
-    const createdUser = await this.naudotojasService.create({//-------------------------
+    const createdUser = await this.naudotojasService.create({
       ...registerDto,
       el_pastas: email,
       slaptazodis: hashedPassword,
@@ -116,4 +121,65 @@ export class AuthService {
 
     return { message: 'Slaptažodis sėkmingai pakeistas' };
   }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+  const email = dto.el_pastas.trim().toLowerCase();
+  const user = await this.naudotojasService.findByEmail(email);
+
+  if (!user) {
+    return {
+      message: 'Jei toks el. paštas egzistuoja, slaptažodžio atkūrimo laiškas išsiųstas.',
+    };
+  }
+
+  const token = randomBytes(32).toString('hex');
+  const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 min
+
+  user.resetPasswordToken = token;
+  user.resetPasswordExpires = expires;
+
+  await this.naudotojasService.save(user);
+
+  /*const resetUrl = `${
+    process.env.FRONTEND_URL || 'http://localhost:5173'
+  }/reset-password?token=${token}`;
+
+  return {
+    message: 'Jei toks el. paštas egzistuoja, slaptažodžio atstatymo nuoroda buvo sugeneruota.',
+    resetUrl, // keep this only for development
+  };*/
+
+  const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+  await this.mailService.sendPasswordResetEmail(user.el_pastas, resetUrl);
+
+  return {
+    message: 'Jei toks el. paštas egzistuoja, slaptažodžio atkūrimo laiškas išsiųstas.',
+  };
+}
+
+
+async resetPassword(dto: ResetPasswordDto) {
+  const user = await this.naudotojasService.findByResetToken(dto.token);
+
+  if (
+    !user ||
+    !user.resetPasswordExpires ||
+    new Date(user.resetPasswordExpires).getTime() < Date.now()
+  ) {
+    throw new BadRequestException('Neteisingas arba pasibaigęs slaptažodžio atkūrimo žetonas');
+  }
+
+  const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+
+  user.slaptazodis = hashedPassword;
+  user.resetPasswordToken = String(null);
+  user.resetPasswordExpires = null;
+
+  await this.naudotojasService.save(user);
+
+  return {
+    message: 'Slaptažodis sėkmingai atnaujintas',
+  };
+}
 }

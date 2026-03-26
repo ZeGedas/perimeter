@@ -68,6 +68,10 @@ CREATE TABLE `naudotojas` (
 INSERT INTO `naudotojas` (`vardas`, `pavarde`, `el_pastas`, `slaptazodis`, `fk_role`) 
 VALUES ('admin', 'admin', 'admin@gmail.com', 'slaptazodis123', 2);
 
+ALTER TABLE naudotojas
+ADD COLUMN resetPasswordToken VARCHAR(255) NULL,
+ADD COLUMN resetPasswordExpires DATETIME NULL;
+
 CREATE TABLE `dronas` (
   `dronoID` int(11) NOT NULL AUTO_INCREMENT,
   `modelis` varchar(100) DEFAULT NULL,
