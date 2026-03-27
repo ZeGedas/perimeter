@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import "./DroneMode.css";
 
 function DroneMode() {
-
   const [droneData, setDroneData] = useState<any>(null);
-  const [status, setStatus] = useState<"Active" | "Sleeping">("Active");
+  const [status, setStatus] = useState<"Active" | "Sleeping" | null>(null);
 
   const [customTime, setCustomTime] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,15 +33,15 @@ function DroneMode() {
         }
 
         if (!response.ok) {
-          throw new Error("Nepavyko rasti jūsų drono duomenų.");
+          throw new Error("Dronas nerastas arba nesate jam priskirtas.");
         }
 
         const data = await response.json();
         setDroneData(data);
-        
         setStatus(data.fk_dronoBusena === 1 ? "Active" : "Sleeping");
       } catch (err: any) {
         setErrorMessage(err.message || "Sistemos klaida jungiantis prie drono.");
+        setStatus(null);
       } finally {
         setLoading(false);
       }
@@ -83,8 +82,6 @@ function DroneMode() {
       setSuccessMessage("");
       return;
     }
-    
-    // Tikriname ar įvestas skaičius arba HH:MM formatas
     const isNumber = /^\d+$/.test(time);
     const isHHMM = /^([01]\d|2[0-3]):?([0-5]\d)$/.test(time);
 
@@ -102,6 +99,13 @@ function DroneMode() {
     setCustomTime("");
   };
 
+  const getStatusText = () => {
+    if (!droneData && !loading) return "Nerasta";
+    if (status === "Active") return "Budėjimas";
+    if (status === "Sleeping") return "Miegas";
+    return "Kraunama...";
+  };
+
   if (loading) {
     return (
       <div className="dashboard-page" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
@@ -117,7 +121,7 @@ function DroneMode() {
           <div>
             <h1>Drono režimo valdymas</h1>
             <p>
-              Modelis: <strong>{droneData?.modelis || "Neatpažintas"}</strong> | 
+              Modelis: <strong>{droneData?.modelis || "Nenustatyta"}</strong> | 
               ID: {droneData?.dronoID || "N/A"}
             </p>
           </div>
@@ -127,22 +131,22 @@ function DroneMode() {
           <div className="panel large-panel">
             <div className="panel-header">
               <h2>Valdymo pultas</h2>
-              <span>Būsena: <strong>{status === "Active" ? "Budėjimas" : "Miegas"}</strong></span>
+              <span>Būsena: <strong>{getStatusText()}</strong></span>
             </div>
 
             <div className="mode-controls">
               <div className="main-actions">
                 <button
-                  className={`action-btn-large wake ${status === "Active" ? "disabled" : ""}`}
+                  className={`action-btn-large wake ${status !== "Sleeping" ? "disabled" : ""}`}
                   onClick={handleWake}
-                  disabled={status === "Active"}
+                  disabled={status !== "Sleeping"}
                 >
                   WAKE
                 </button>
                 <button
-                  className={`action-btn-large sleep ${status === "Sleeping" ? "disabled" : ""}`}
+                  className={`action-btn-large sleep ${status !== "Active" ? "disabled" : ""}`}
                   onClick={() => document.getElementById("custom-input")?.focus()}
-                  disabled={status === "Sleeping"}
+                  disabled={status !== "Active"}
                 >
                   SLEEP
                 </button>
@@ -152,7 +156,12 @@ function DroneMode() {
                 <h3>Miego trukmės pasirinkimas (min.)</h3>
                 <div className="presets-grid">
                   {presets.map((p) => (
-                    <button key={p} className="secondary-btn" onClick={() => handleSleep(p)}>
+                    <button 
+                      key={p} 
+                      className="secondary-btn" 
+                      onClick={() => handleSleep(p)}
+                      disabled={!droneData || status === "Sleeping"}
+                    >
                       {p}
                     </button>
                   ))}
@@ -166,8 +175,13 @@ function DroneMode() {
                     value={customTime}
                     onChange={(e) => setCustomTime(e.target.value)}
                     className="custom-text-input"
+                    disabled={!droneData || status === "Sleeping"}
                   />
-                  <button className="primary-btn" onClick={() => handleSleep(customTime)}>
+                  <button 
+                    className="primary-btn" 
+                    onClick={() => handleSleep(customTime)}
+                    disabled={!droneData || status === "Sleeping"}
+                  >
                     Patvirtinti
                   </button>
                 </div>
@@ -189,16 +203,20 @@ function DroneMode() {
                   <p>Energijos atsargos</p>
                 </div>
                 <span className={`sensor-status ${droneData?.baterijos_lygis > 20 ? "ok" : "warn"}`}>
-                  {droneData?.baterijos_lygis ?? "--"}%
+                  {droneData ? `${droneData.baterijos_lygis}%` : "Nėra duomenų"}
                 </span>
               </div>
               <div className="sensor-item">
                 <div>
                   <strong>Veikimo režimas</strong>
-                  <p>{status === "Active" ? "Sistemos prioritetas" : "Energijos taupymas"}</p>
+                  <p>
+                    {!droneData 
+                      ? "Dronas neprijungtas" 
+                      : (status === "Active" ? "Sistemos prioritetas" : "Energijos taupymas")}
+                  </p>
                 </div>
-                <span className={`sensor-status ${status === "Active" ? "ok" : "warn"}`}>
-                  {status === "Active" ? "Veikia" : "Miega"}
+                <span className={`sensor-status ${status === "Active" ? "ok" : status === "Sleeping" ? "warn" : ""}`}>
+                  {getStatusText()}
                 </span>
               </div>
             </div>
