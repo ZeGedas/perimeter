@@ -5,6 +5,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { NaudotojasModule } from '../naudotojas/naudotojas.module';
 import { MailService } from './mail.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Module({
   imports: [
@@ -27,7 +28,7 @@ import { MailService } from './mail.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, MailService],
-  exports: [AuthService, JwtModule],
+  providers: [AuthService, MailService, JwtAuthGuard],
+  exports: [AuthService, JwtModule,JwtAuthGuard],
 })
 export class AuthModule {}

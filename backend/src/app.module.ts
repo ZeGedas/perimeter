@@ -15,6 +15,8 @@ import { NaudotojasModule } from './naudotojas/naudotojas.module';
 import { IvykisModule } from './ivykis/ivykis.module';
 import { DronoBusenaModule } from './drono_busena/drono_busena.module';
 import { AuthModule } from './auth/auth.module';
+import { EmailRecipientsModule } from './email/email-recipients.module';
+import { NotificationModule } from './email/notification.module';
 
 @Module({
   imports: [
@@ -42,7 +44,9 @@ import { AuthModule } from './auth/auth.module';
     StatusasModule, 
     TeritorijaModule, 
     VaizdoIrasasModule, 
-    AuthModule
+    AuthModule,
+    EmailRecipientsModule,
+    NotificationModule
   ],
   controllers: [AppController],
   providers: [AppService],

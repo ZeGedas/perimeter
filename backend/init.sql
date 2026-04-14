@@ -144,4 +144,19 @@ CREATE TABLE `vaizdo_irasas` (
   CONSTRAINT `vaizdo_irasas_ibfk_2` FOREIGN KEY (`fk_dronas`) REFERENCES `dronas` (`dronoID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `email_recipient` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(120) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(50) NOT NULL DEFAULT 'Stebėtojas',
+  `isActive` TINYINT(1) NOT NULL DEFAULT 1,
+  `fk_naudotojas` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_email_recipient_user_email` (`fk_naudotojas`, `email`),
+  CONSTRAINT `FK_email_recipient_naudotojas`
+    FOREIGN KEY (`fk_naudotojas`)
+    REFERENCES `naudotojas` (`vartotojoID`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 COMMIT;

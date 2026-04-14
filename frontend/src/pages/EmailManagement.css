@@ -203,3 +203,25 @@
   color: #93c5fd;
   font-weight: 600;
 }
+
+.email-status {
+  margin: 12px 0 20px;
+  color: #e5e7eb;
+}
+
+.field-error {
+  margin: 8px 0 0;
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.email-form .input-error {
+  border-color: rgba(239, 68, 68, 0.9);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.email-form .input-error:focus {
+  border-color: rgba(239, 68, 68, 1);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+}
