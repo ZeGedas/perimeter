@@ -17,6 +17,7 @@ import { DronoBusenaModule } from './drono_busena/drono_busena.module';
 import { AuthModule } from './auth/auth.module';
 import { EmailRecipientsModule } from './email/email-recipients.module';
 import { NotificationModule } from './email/notification.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -46,7 +47,8 @@ import { NotificationModule } from './email/notification.module';
     VaizdoIrasasModule, 
     AuthModule,
     EmailRecipientsModule,
-    NotificationModule
+    NotificationModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

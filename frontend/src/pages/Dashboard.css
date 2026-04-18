@@ -338,3 +338,9 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+.dashboard-status {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
