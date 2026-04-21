@@ -15,9 +15,10 @@ type PerimeterMapProps = {
   sensors: Sensor[];
   title?: string;
   subtitle?: string;
+  housePos?: { top: string; left: string };
 };
 
-function PerimeterMap({ sensors, title, subtitle }: PerimeterMapProps) {
+function PerimeterMap({ sensors, title, subtitle, housePos }: PerimeterMapProps) {
   return (
     <section className="map-panel">
       {(title || subtitle) && (
@@ -30,9 +31,14 @@ function PerimeterMap({ sensors, title, subtitle }: PerimeterMapProps) {
       <div className="site-map-card">
         <div className="site-map-surface">
           <div className="perimeter-border"></div>
-          <div className="house-core">
-            <span>Čia yra namas</span>
-          </div>
+          <div
+            className="house-core"
+            style={{
+              top: housePos?.top || "50%",
+              left: housePos?.left || "50%",
+            }}>
+            <span className="house-label">Namas</span>
+            </div>
 
           {sensors.map((sensor) => (
             <div

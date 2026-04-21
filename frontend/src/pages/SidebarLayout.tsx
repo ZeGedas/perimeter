@@ -52,6 +52,15 @@ function SidebarLayout({ children }: Props) {
           >
             Perimetro žemėlapis
           </Link>
+
+          <Link
+            className={location.pathname === "/create-perimeter" ? "active" : ""}
+            to="/create-perimeter"
+            onClick={() => setIsOpen(false)}
+          >
+            Kurti naują perimetrą
+          </Link>
+          
           <Link 
             className={location.pathname === "/drone-mode" ? "active" : ""} 
             to="/drone-mode"
@@ -69,6 +78,7 @@ function SidebarLayout({ children }: Props) {
           >
             Nustatymai
           </Link>
+          
           <button
             type="button"
             className="sidebar-logout-btn"

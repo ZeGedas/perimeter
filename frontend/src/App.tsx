@@ -12,6 +12,7 @@ import EmailRecipients from "./pages/EmailRecipients";
 import DroneMode from "./pages/DroneMode";
 import SidebarLayout from "./pages/SidebarLayout";
 import ProtectedRoute from "./pages/ProtectedRoute";
+import CreatePerimeterPage from "./pages/CreatePerimeterPage";
 
 function AppContent() {
   const location = useLocation();
@@ -38,6 +39,7 @@ function AppContent() {
       <Route path="/events/:eventId/map" element={<ProtectedRoute><EventMapPage /></ProtectedRoute>} />
       <Route path="/email-management/recipients" element={<ProtectedRoute><EmailRecipients /></ProtectedRoute>} />
       <Route path="/drone-mode" element={<ProtectedRoute><DroneMode /></ProtectedRoute>} />
+      <Route path="/create-perimeter" element={<ProtectedRoute><CreatePerimeterPage /></ProtectedRoute>} />
     </Routes>
   );
 
