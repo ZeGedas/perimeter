@@ -32,7 +32,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
       password: 'root',
       database: 'test_pvp1',
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: true,
     }),
     
     DronasModule, 

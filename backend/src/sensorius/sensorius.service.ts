@@ -1,15 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import { CreateSensoriusDto } from './dto/create-sensorius.dto';
 import { UpdateSensoriusDto } from './dto/update-sensorius.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Sensorius } from './entities/sensorius.entity';
 
 @Injectable()
 export class SensoriusService {
+  constructor(
+    @InjectRepository(Sensorius)
+    private readonly sensoriusRepository: Repository<Sensorius>
+  ) {}
+
   create(createSensoriusDto: CreateSensoriusDto) {
     return 'This action adds a new sensorius';
   }
 
   findAll() {
-    return `This action returns all sensorius`;
+    return this.sensoriusRepository.find({ relations: ['statusas'] });
+  }
+
+  async updateStatus(id: number, statusasId: number) {
+    return await this.sensoriusRepository.update(id, { fk_statusas: statusasId });
   }
 
   findOne(id: number) {

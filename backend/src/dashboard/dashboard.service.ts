@@ -44,17 +44,19 @@ export class DashboardService {
     `);
 
     const sensors = await this.dataSource.query(`
-      SELECT
-        s.daviklioID AS id,
-        COALESCE(s.tipas, CONCAT('Sensorius #', s.daviklioID)) AS name,
-        COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS location,
-        COALESCE(st.name, 'neveikia') AS status
-      FROM sensorius s
-      LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
-      LEFT JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
-      ORDER BY s.daviklioID DESC
-      LIMIT 6
-    `);
+  SELECT
+    s.daviklioID AS id,
+    COALESCE(s.pavadinimas, s.tipas, CONCAT('Sensorius #', s.daviklioID)) AS name,
+    COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS location,
+    COALESCE(st.name, 'neveikia') AS status,
+    s.top,
+    s.left
+  FROM sensorius s
+  LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
+  LEFT JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
+  ORDER BY s.daviklioID DESC
+  LIMIT 6
+`);
 
     const territoryRows = await this.dataSource.query(`
       SELECT
@@ -101,15 +103,15 @@ export class DashboardService {
         id: row.id,
         type: row.type,
         territory: row.territory,
-        time: row.time
-          ? new Date(row.time).toLocaleString('lt-LT')
-          : '-',
+        time: row.time ? new Date(row.time).toLocaleString('lt-LT') : '-',
       })),
       sensors: sensors.map((row: any) => ({
         id: row.id,
         name: row.name,
         location: row.location,
         status: row.status,
+        top: row.top,
+        left: row.left,
       })),
       territories,
     };

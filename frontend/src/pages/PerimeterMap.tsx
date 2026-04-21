@@ -18,7 +18,12 @@ type PerimeterMapProps = {
   housePos?: { top: string; left: string };
 };
 
-function PerimeterMap({ sensors, title, subtitle, housePos }: PerimeterMapProps) {
+function PerimeterMap({
+  sensors,
+  title,
+  subtitle,
+  housePos,
+}: PerimeterMapProps) {
   return (
     <section className="map-panel">
       {(title || subtitle) && (
@@ -36,9 +41,10 @@ function PerimeterMap({ sensors, title, subtitle, housePos }: PerimeterMapProps)
             style={{
               top: housePos?.top || "50%",
               left: housePos?.left || "50%",
-            }}>
+            }}
+          >
             <span className="house-label">Namas</span>
-            </div>
+          </div>
 
           {sensors.map((sensor) => (
             <div

@@ -66,7 +66,19 @@ function Dashboard() {
         );
       }
 
-      setData(result);
+      const mappedData: DashboardData = {
+      stats: result.stats,
+      latestEvents: result.latestEvents,
+      sensors: result.sensors.map((s: any) => ({
+        id: s.id,
+        name: s.name,
+        location: (s.top && s.left) ? `Viršuje: ${s.top}, Kairėje: ${s.left}` : s.location,
+        status: s.status
+      })),
+      territories: result.territories
+    };
+
+      setData(mappedData);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Įvyko klaida");
     }
@@ -82,7 +94,9 @@ function Dashboard() {
         <header className="topbar">
           <div>
             <h1>Perimetro stebėjimo suvestinė</h1>
-            <p>Realaus laiko teritorijos saugumo stebėsena ir įvykių valdymas.</p>
+            <p>
+              Realaus laiko teritorijos saugumo stebėsena ir įvykių valdymas.
+            </p>
           </div>
 
           <div className="topbar-actions">
@@ -142,7 +156,10 @@ function Dashboard() {
                 <div className="zone-grid">
                   {data.territories.length > 0 ? (
                     data.territories.map((territory) => (
-                      <div className={`zone-card ${territory.status}`} key={territory.id}>
+                      <div
+                        className={`zone-card ${territory.status}`}
+                        key={territory.id}
+                      >
                         <h3>{territory.name}</h3>
                         <p>{territory.description}</p>
                       </div>
@@ -214,8 +231,8 @@ function Dashboard() {
                             sensor.status.toLowerCase() === "aktyvus"
                               ? "ok"
                               : sensor.status.toLowerCase() === "suzadintas"
-                              ? "warn"
-                              : "off"
+                                ? "warn"
+                                : "off"
                           }`}
                         >
                           {sensor.status}

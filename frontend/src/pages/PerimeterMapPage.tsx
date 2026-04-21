@@ -1,25 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PerimeterMap, { type Sensor } from "./PerimeterMap";
 import "./PerimeterMap.css";
 
-const sensors: Sensor[] = [
-  { id: "S1", label: "D1", top: "6%", left: "18%", side: "north" },
-  { id: "S2", label: "D2", top: "6%", left: "36%", side: "north" },
-  { id: "S3", label: "D3", top: "6%", left: "54%", side: "north" },
-  { id: "S4", label: "D4", top: "6%", left: "72%", side: "north" },
-  { id: "S5", label: "D5", top: "24%", left: "91%", side: "east" },
-  { id: "S6", label: "D6", top: "42%", left: "91%", side: "east" },
-  { id: "S7", label: "D7", top: "60%", left: "91%", side: "east" },
-  { id: "S8", label: "D8", top: "78%", left: "91%", side: "east" },
-  { id: "S9", label: "D9", top: "91%", left: "72%", side: "south" },
-  { id: "S10", label: "D10", top: "91%", left: "54%", side: "south" },
-  { id: "S11", label: "D11", top: "91%", left: "36%", side: "south" },
-  { id: "S12", label: "D12", top: "91%", left: "18%", side: "south" },
-  { id: "S13", label: "D13", top: "78%", left: "8%", side: "west" },
-  { id: "S14", label: "D14", top: "60%", left: "8%", side: "west" },
-  { id: "S15", label: "D15", top: "42%", left: "8%", side: "west" },
-  { id: "S16", label: "D16", top: "24%", left: "8%", side: "west" },
-];
+// Apibrėžiame konfigūracijos tipą
+interface PerimeterConfig {
+  house: { top: string; left: string };
+  sensors: Sensor[];
+}
 
 const recentEvents = [
   { id: 101, title: "Judesys šiaurinėje zonoje", triggered: ["D2"] },
@@ -28,13 +16,55 @@ const recentEvents = [
 ];
 
 function PerimeterMapPage() {
+  const [config, setConfig] = useState<PerimeterConfig | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("http://localhost:3000/teritorija", {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem("token")}`
+      }
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const latest = data[data.length - 1];
+
+          const formattedConfig: PerimeterConfig = {
+            house: {
+              top: latest.house_top || "50%",
+              left: latest.house_left || "50%",
+            },
+            sensors: latest.sensoriai.map((s: any) => ({
+              id: `S${s.sensoriausID}`,
+              label: s.pavadinimas || `D${s.sensoriausID}`,
+              top: s.top,
+              left: s.left,
+              side: s.side,
+              status: "normal", // Galima vėliau atnaujinti pagal realią situaciją
+            })),
+          };
+          setConfig(formattedConfig);
+        }
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        console.error("Klaida kraunant konfigūraciją:", err);
+        setIsLoading(false);
+      });
+  }, []);
+
   return (
     <div className="map-layout">
       <main className="map-content">
         <header className="topbar">
           <div>
             <h1>Perimetro žemėlapis</h1>
-            <p>Sklypo vaizdas su namu ir davikliais išdėstytais palei visą perimetrą. (Demo variantas kol kas jis gyvena čia.)</p>
+            <p>
+              {config 
+                ? "Sklypo vaizdas pagal jūsų konfigūraciją." 
+                : "Rodomas demo vaizdas (konfigūracija nerasta)."}
+            </p>
           </div>
 
           <div className="topbar-actions">
@@ -43,8 +73,10 @@ function PerimeterMapPage() {
         </header>
 
         <div className="map-page-grid">
+          {/* Čia naudojame užkrautus duomenis (config.sensors ir config.house) */}
           <PerimeterMap
-            sensors={sensors}
+            sensors={config?.sensors || []}
+            housePos={config?.house}
             title="Bendras teritorijos vaizdas"
             subtitle="Žalia spalva rodo aktyvius ir normalius daviklius. Įvykio žemėlapyje sužadinti davikliai pažymimi raudonai."
           />
@@ -52,7 +84,7 @@ function PerimeterMapPage() {
           <section className="panel event-panel">
             <div className="panel-header">
               <h2>Pavyzdiniai įvykiai</h2>
-              <span>Pasirink žemėlapį</span>
+              <span>{config?.sensors.length || 0} davikliai sistemoje</span>
             </div>
 
             <div className="event-preview-list">
@@ -62,6 +94,14 @@ function PerimeterMapPage() {
                   <p>Sužadinti davikliai: {event.triggered.join(", ")}</p>
                   <span>Atverti įvykio žemėlapį</span>
                 </Link>
+              ))}
+              
+              {/* Papildomai išvedame visų daviklių būsenas po įvykiais */}
+              <h3 style={{ margin: '20px 0 10px', fontSize: '14px', color: '#94a3b8' }}>Visi davikliai</h3>
+              {config?.sensors.map(s => (
+                <div key={s.id} className="event-preview-card" style={{ padding: '8px 12px', borderLeft: '3px solid #22c55e' }}>
+                   <strong>{s.label}</strong> - {s.side.toUpperCase()}
+                </div>
               ))}
             </div>
           </section>

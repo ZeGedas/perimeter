@@ -1,32 +1,32 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 //import { Role } from '../../role/entities/role.entity';
-//import { Teritorija } from '../../teritorija/entities/teritorija.entity';
+import { Teritorija } from '../../teritorija/entities/teritorija.entity';
 
 @Entity('naudotojas')
 export class Naudotojas {
   @PrimaryGeneratedColumn()
-  vartotojoID: number;
+  vartotojoID!: number;
 
   @Column({ length: 100, nullable: true })
-  vardas: string;
+  vardas!: string;
 
   @Column({ length: 100, nullable: true })
-  pavarde: string;
+  pavarde!: string;
 
   @Column({ length: 255, nullable: true })
-  el_pastas: string;
+  el_pastas!: string;
 
   @Column({ length: 255, nullable: true })
-  slaptazodis: string;
+  slaptazodis!: string;
 
   @Column({ length: 50, nullable: true })
-  tel_numeris: string;
+  tel_numeris!: string;
 
   @Column()
-  fk_role: number;
+  fk_role!: number;
 
   @Column({ nullable: true })
-  fk_teritorija: number;
+  fk_teritorija!: number;
 
   /*@ManyToOne(() => Role)
   @JoinColumn({ name: 'fk_role' })
@@ -37,8 +37,11 @@ export class Naudotojas {
   teritorija: Teritorija;*/
 
   @Column({ nullable: true, length: 255 })
-  resetPasswordToken: string;
+  resetPasswordToken!: string;
 
   @Column({ type: 'datetime', nullable: true })
-  resetPasswordExpires: Date | null;
+  resetPasswordExpires!: Date | null;
+
+  @OneToMany(() => Teritorija, (t) => t.naudotojas)
+  teritorijos!: Teritorija[];
 }
