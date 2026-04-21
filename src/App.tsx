@@ -11,6 +11,8 @@ import EventMapPage from "./pages/EventMapPage";
 import EmailRecipients from "./pages/EmailRecipients";
 import DroneMode from "./pages/DroneMode";
 import SidebarLayout from "./pages/SidebarLayout";
+import Events from "./pages/Events";
+import Users from "./pages/Users";
 
 function AppContent() {
   const location = useLocation();
@@ -37,6 +39,8 @@ function AppContent() {
       <Route path="/events/:eventId/map" element={<EventMapPage />} />
       <Route path="/email-management/recipients" element={<EmailRecipients />} />
       <Route path="/drone-mode" element={<DroneMode />} />
+      <Route path="/events" element={<Events />} />
+      <Route path="/users" element={<Users />} />
     </Routes>
   );
 
