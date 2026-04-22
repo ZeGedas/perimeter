@@ -13,6 +13,8 @@ import DroneMode from "./pages/DroneMode";
 import SidebarLayout from "./pages/SidebarLayout";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import CreatePerimeterPage from "./pages/CreatePerimeterPage";
+import Events from "./pages/Events";
+import Users from "./pages/Users";
 
 function AppContent() {
   const location = useLocation();
@@ -40,6 +42,8 @@ function AppContent() {
       <Route path="/email-management/recipients" element={<ProtectedRoute><EmailRecipients /></ProtectedRoute>} />
       <Route path="/drone-mode" element={<ProtectedRoute><DroneMode /></ProtectedRoute>} />
       <Route path="/create-perimeter" element={<ProtectedRoute><CreatePerimeterPage /></ProtectedRoute>} />
+      <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
     </Routes>
   );
 

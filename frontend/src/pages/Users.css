@@ -1,0 +1,79 @@
+.users-layout {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+
+.users-table-card {
+  min-width: 0;
+}
+
+.users-form-card {
+  width: 100%;
+  justify-self: end;
+}
+
+.users-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.users-table {
+  min-width: 860px;
+  table-layout: fixed;
+}
+
+.users-table th:nth-child(1),
+.users-table td:nth-child(1) {
+  width: 15%;
+}
+
+.users-table th:nth-child(2),
+.users-table td:nth-child(2) {
+  width: 26%;
+}
+
+.users-table th:nth-child(3),
+.users-table td:nth-child(3) {
+  width: 15%;
+}
+
+.users-table th:nth-child(4),
+.users-table td:nth-child(4) {
+  width: 20%;
+}
+
+.users-table th:nth-child(5),
+.users-table td:nth-child(5) {
+  width: 15%;
+}
+
+.users-table th:nth-child(6),
+.users-table td:nth-child(6) {
+  width: 9%;
+}
+
+.users-status-cell {
+  min-width: 170px;
+}
+
+.users-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  white-space: nowrap;
+}
+
+.users-status.warn {
+  min-width: 148px;
+}
+
+@media (max-width: 980px) {
+  .users-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .users-form-card {
+    justify-self: stretch;
+  }
+}
