@@ -69,7 +69,6 @@ function SidebarLayout({ children }: Props) {
             Drono režimas
           </Link>
 
-          <Link to="/sensors" onClick={() => setIsOpen(false)}>Sensoriai</Link>
           <Link to="/events" onClick={() => setIsOpen(false)}>Įvykiai</Link>
 
           <Link
