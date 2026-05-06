@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import "./Dashboard.css";
 import "./Settings.css";
 
-// Interfeisas pagal tavo Entity laukus
+// Interfeisas pagal Entity laukus
 interface Naudotojas {
   vartotojoID: number;
   vardas: string;
@@ -19,7 +19,7 @@ function Settings() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Pagal tavo pavyzdį: funkciją headeriams gauti
+  // Funkciją headeriams gauti
   const getAuthHeader = () => {
     const token = localStorage.getItem("token");
     return {
@@ -103,7 +103,7 @@ function Settings() {
           </article>
 
           {/* El. pašto valdymas */}
-          <article className="panel settings-card">
+          {/*<article className="panel settings-card">
             <div className="panel-header">
               <div>
                 <h2>El. pašto valdymas</h2>
@@ -121,10 +121,10 @@ function Settings() {
                 </NavLink>
               </div>
             </div>
-          </article>
+          </article>*/}
 
           {/* Profilio informacija - DINAMINĖ DALIS */}
-          <article className="panel settings-card">
+          {/*<article className="panel settings-card">
             <div className="panel-header">
               <div>
                 <h2>Profilio informacija</h2>
@@ -152,7 +152,7 @@ function Settings() {
                 <p style={{ fontSize: '0.8rem', color: '#666' }}>#{user?.vartotojoID || "N/A"}</p>
               </div>
             </div>
-          </article>
+          </article>*/}
         </section>
       </main>
     </div>
