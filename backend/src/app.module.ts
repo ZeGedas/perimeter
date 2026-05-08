@@ -18,6 +18,7 @@ import { AuthModule } from './auth/auth.module';
 import { EmailRecipientsModule } from './email/email-recipients.module';
 import { NotificationModule } from './email/notification.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { WebotsModule } from './webots/webots.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     EmailRecipientsModule,
     NotificationModule,
     DashboardModule,
+    WebotsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

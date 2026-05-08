@@ -103,6 +103,34 @@ function PerimeterMapPage() {
                    <strong>{s.label}</strong> - {s.side.toUpperCase()}
                 </div>
               ))}
+
+              {/* Test Flight Button Card */}
+              <div className="event-preview-card" style={{ 
+                cursor: 'pointer', 
+                backgroundColor: '#1e293b',
+                borderLeft: '3px solid #22c55e',
+                transition: 'all 0.3s ease'
+              }}
+              onClick={async () => {
+                try {
+                  const response = await fetch('http://localhost:3000/webots/fly', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ x: 50, y: 50 })
+                  });
+                  const data = await response.json();
+                  if (data.success) {
+                    alert('Komanda išsiųsta! Dronas skrenda.');
+                  } else {
+                    alert('Klaida: ' + data.message);
+                  }
+                } catch (error) {
+                  alert('Nepavyko prisijungti prie serverio');
+                }
+              }}>
+                <strong style={{ color: '#22c55e' }}>Bandomasis skrydis</strong>
+              </div>
+
             </div>
           </section>
         </div>
