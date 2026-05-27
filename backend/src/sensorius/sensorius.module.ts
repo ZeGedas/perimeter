@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
 import { SensoriusService } from './sensorius.service';
 import { SensoriusController } from './sensorius.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -10,4 +10,10 @@ import { Sensorius } from './entities/sensorius.entity';
   providers: [SensoriusService],
   exports: [SensoriusService]
 })
-export class SensoriusModule {}
+export class SensoriusModule implements OnModuleInit {
+  constructor(private readonly sensoriusService: SensoriusService) {}
+
+  onModuleInit() {
+    console.log('📦 Sensoriaus modulis sėkmingai aktyvuotas.');
+  }
+}
