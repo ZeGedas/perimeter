@@ -15,12 +15,9 @@ export class NotificationController {
   sendPerimeterAlert(
     @Body()
     body: {
-      title: string;
-      location?: string;
-      timestamp?: string;
-      description?: string;
+      eventId: number;
     },
   ) {
-    return this.notificationService.sendPerimeterAlert(body);
+    return this.notificationService.sendPerimeterAlert(body.eventId);
   }
 }
