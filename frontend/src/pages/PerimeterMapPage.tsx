@@ -89,7 +89,7 @@ function PerimeterMapPage() {
                 </div>
               ))}
 
-              <div className="event-preview-card" style={{ 
+              {/* <div className="event-preview-card" style={{ 
                 cursor: 'pointer', 
                 backgroundColor: '#1e293b',
                 borderLeft: '3px solid #22c55e'
@@ -108,7 +108,7 @@ function PerimeterMapPage() {
                 }
               }}>
                 <strong style={{ color: '#22c55e' }}>Bandomasis skrydis</strong>
-              </div>
+              </div> */}
             </div>
           </section>
         </div>

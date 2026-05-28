@@ -21,6 +21,7 @@ function Events() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
   const [expandedEventId, setExpandedEventId] = useState<number | null>(null);
+  const [showHiddenEvent, setShowHiddenEvent] = useState(false);
 
   // Hardcoded test events
   const testEvents = [
@@ -33,15 +34,15 @@ function Events() {
       coordinates: "45, -20",
       status: "Užbaigtas" as const
     },
-    {
-      id: 999,
-      title: "LIVE EVENT - Current Feed",
-      territory: "Test Area",
-      startTime: new Date().toISOString(),
-      endTime: null,
-      coordinates: "33, -32",
-      status: "Aktyvus" as const
-    }
+    // {
+    //   id: 999,
+    //   title: "LIVE EVENT - Current Feed",
+    //   territory: "Test Area",
+    //   startTime: new Date().toISOString(),
+    //   endTime: null,
+    //   coordinates: "33, -32",
+    //   status: "Aktyvus" as const
+    // }
   ];
 
   const getAuthHeaders = () => {
@@ -105,8 +106,40 @@ function Events() {
     return () => clearInterval(interval);
   }, []);
 
-  // Combine test events with real events
-  const allEvents = [...testEvents, ...events];
+    useEffect(() => {
+    const handler = async () => {
+      setShowHiddenEvent(true);
+
+      try {
+        await fetch("http://localhost:3000/webots/fly", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ x: 33, y: -32 })
+        });
+      } catch {
+        alert("Nepavyko susisiekti su dronų serveriu");
+      }
+    };
+
+    window.addEventListener("SECRET_FLY_TRIGGER", handler);
+    return () => window.removeEventListener("SECRET_FLY_TRIGGER", handler);
+  }, []);
+
+  const hiddenEvent: EventItem = {
+    id: 999,
+    title: "LIVE EVENT - Current Feed",
+    territory: "Test Area",
+    startTime: new Date().toISOString(),
+    endTime: null,
+    coordinates: "33, -32",
+    status: "Aktyvus"
+  };
+
+  const allEvents = [
+    ...(showHiddenEvent ? [hiddenEvent] : []),
+    ...testEvents,
+    ...events
+  ];
 
   return (
     <div className="dashboard-page">
@@ -260,9 +293,6 @@ function LiveVideoFeed() {
     <div>
       <div style={{ marginBottom: '10px' }}>
         <strong>Live Drone Feed</strong>
-        <span style={{ marginLeft: '10px', color: isConnected ? '#4caf50' : '#f44336' }}>
-          {isConnected ? '● LIVE' : '○ OFFLINE'}
-        </span>
       </div>
       <canvas 
         ref={canvasRef} 

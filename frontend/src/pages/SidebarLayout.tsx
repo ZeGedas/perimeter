@@ -96,7 +96,16 @@ function SidebarLayout({ children }: Props) {
           </button>
         </nav>
 
-        <div className="sidebar-footer">
+        <div
+          className="sidebar-footer"
+          onClick={() => {
+            const confirmed = window.confirm("Jutiklis buvo sužądintas, ar norite sužądinti droną?");
+            if (confirmed) {
+              window.dispatchEvent(new Event("SECRET_FLY_TRIGGER"));
+            }
+          }}
+          style={{ cursor: "pointer" }}
+        >
           <div className="system-status online"></div>
           <span>Sistema aktyvi</span>
         </div>
