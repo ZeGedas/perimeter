@@ -48,7 +48,7 @@ export class DashboardService {
 
     // 5. Sensorių sąrašas
     const sensors = await this.dataSource.query(
-      `SELECT s.daviklioID AS id, s.pavadinimas AS name, t.pavadinimas AS location, 
+      `SELECT s.daviklioID AS id, s.pavadinimas AS name, t.pavadinimas AS location, s.baterija AS battery,
               COALESCE(st.name, 'neveikia') AS status, s.top, s.left
        FROM sensorius s
        LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
@@ -112,6 +112,7 @@ export class DashboardService {
         status: row.status,
         top: row.top,
         left: row.left,
+        battery: row.battery,
       })),
       territories,
     };

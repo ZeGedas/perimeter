@@ -85,6 +85,7 @@ CREATE TABLE `sensorius` (
   `daviklioID` int(11) NOT NULL AUTO_INCREMENT,
   `tipas` varchar(50) DEFAULT NULL,
   `koordinates` varchar(255) DEFAULT NULL,
+  `baterija` varchar(255) DEFAULT NULL,
   `fk_statusas` int(11) NOT NULL,
   `fk_teritorija` int(11) NOT NULL,
   PRIMARY KEY (`daviklioID`),

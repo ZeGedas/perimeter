@@ -118,86 +118,104 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
         });
 
         const status = res.data?.result;
-        console.log('📦 Tuya atsakymas:', JSON.stringify(res.data));
+        console.log('[DEBUG] Tuya atsakymas:', JSON.stringify(res.data));
 
         if (Array.isArray(status)) {
           const pir = status.find((s: any) => s.code === 'pir');
+          const battery = status.find(
+            (s: any) => s.code === 'battery_percentage',
+          );
+
+          if (battery !== undefined) {
+            await this.sensoriusRepository.update(
+              { tuyaDeviceId: this.deviceId },
+              {
+                baterija: battery.value.toString(),
+              },
+            );
+          }
+
           if (pir?.value === 'pir')
             await this.handleMotionDetected(this.deviceId);
           else await this.handleNoMotion(this.deviceId);
         }
       } catch (e: any) {
-        console.error('❌ Polling klaida:', e.response?.data?.msg || e.message);
+        console.error('[DEBUG] Polling klaida:', e.response?.data?.msg || e.message);
       }
     }, 5000);
   }
 
   private async handleMotionDetected(devId: string) {
-  const sensoriai = await this.sensoriusRepository.find({
-    where: { tuyaDeviceId: devId },
-  });
+    const sensoriai = await this.sensoriusRepository.find({
+      where: { tuyaDeviceId: devId },
+    });
 
-  if (sensoriai.length === 0) return;
+    if (sensoriai.length === 0) return;
 
-  for (const s of sensoriai) {
-    const aktyvusIvykis = await this.dataSource.query(
-      `SELECT ivykioID FROM ivykis WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL LIMIT 1`,
-      [s.daviklioID]
-    );
-
-    if (aktyvusIvykis.length > 0) {
-      console.log(`🔍 [DEBUG] Sensorius ${s.daviklioID} jau turi aktyvų įvykį, ignoruojame.`);
-      return;
-    }
-
-    try {
-      await this.sensoriusRepository.update(s.daviklioID, { fk_statusas: 2 });
-      
-      await this.dataSource.query(
-        `INSERT INTO ivykis (pradzios_laikas, fk_sensorius) VALUES (NOW(), ?)`,
+    for (const s of sensoriai) {
+      const aktyvusIvykis = await this.dataSource.query(
+        `SELECT ivykioID FROM ivykis WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL LIMIT 1`,
         [s.daviklioID],
       );
 
-      console.log(`✅ [DEBUG] Naujas įvykis sukurtas sensoriui: ${s.daviklioID}`);
+      if (aktyvusIvykis.length > 0) {
+        console.log(
+          `[DEBUG] Sensorius ${s.daviklioID} jau turi aktyvų įvykį, ignoruojame.`,
+        );
+        return;
+      }
 
-      setTimeout(async () => {
-        try {
-          await this.sensoriusRepository.update(s.daviklioID, { fk_statusas: 1 });
-          await this.dataSource.query(
-            `UPDATE ivykis SET pabaigos_laikas = NOW() 
+      try {
+        await this.sensoriusRepository.update(s.daviklioID, { fk_statusas: 2 });
+
+        await this.dataSource.query(
+          `INSERT INTO ivykis (pradzios_laikas, fk_sensorius) VALUES (NOW(), ?)`,
+          [s.daviklioID],
+        );
+
+        console.log(
+          `[DEBUG] Naujas įvykis sukurtas sensoriui: ${s.daviklioID}`,
+        );
+
+        setTimeout(async () => {
+          try {
+            await this.sensoriusRepository.update(s.daviklioID, {
+              fk_statusas: 1,
+            });
+            await this.dataSource.query(
+              `UPDATE ivykis SET pabaigos_laikas = NOW() 
              WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL 
              ORDER BY ivykioID DESC LIMIT 1`,
-            [s.daviklioID],
-          );
-        } catch (err) {
-          console.error('❌ [DEBUG] Klaida baigiant įvykį:', err);
-        }
-      }, 10000);
-      
-    } catch (dbErr) {
-      console.error(`❌ [DEBUG] Kritinė klaida įrašant įvykį:`, dbErr);
+              [s.daviklioID],
+            );
+          } catch (err) {
+            console.error('[DEBUG] Klaida baigiant įvykį:', err);
+          }
+        }, 100000);
+      } catch (dbErr) {
+        console.error(`[DEBUG] Kritinė klaida įrašant įvykį:`, dbErr);
+      }
     }
   }
-}
 
   private async handleNoMotion(devId: string) {
-  const sensorius = await this.sensoriusRepository.findOne({
-    where: { tuyaDeviceId: devId },
-  });
-
-  if (sensorius) {
-    await this.sensoriusRepository.update(sensorius.daviklioID, {
-      fk_statusas: 1,
+    const sensorius = await this.sensoriusRepository.findOne({
+      where: { tuyaDeviceId: devId },
     });
 
-    const updateResult = await this.dataSource.query(
-      `UPDATE ivykis 
+    if (sensorius) {
+      await this.sensoriusRepository.update(sensorius.daviklioID, {
+        fk_statusas: 1,
+      });
+
+      const updateResult = await this.dataSource.query(
+        `UPDATE ivykis 
        SET pabaigos_laikas = NOW() 
        WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL`,
-      [sensorius.daviklioID]
-    );
+        [sensorius.daviklioID],
+      );
+    }
   }
-}
 
   // --- CRUD metodai ---
   async findAll() {

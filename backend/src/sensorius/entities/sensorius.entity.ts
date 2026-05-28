@@ -34,6 +34,9 @@ export class Sensorius {
   @Column({ length: 255, nullable: true })
   koordinates!: string;
 
+  @Column({ length: 255, nullable: true })
+  baterija!: string;
+
   @Column()
   fk_statusas!: number;
 

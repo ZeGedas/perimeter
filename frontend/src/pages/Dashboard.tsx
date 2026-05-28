@@ -21,6 +21,7 @@ type DashboardData = {
     name: string;
     location: string;
     status: string;
+    battery: string;
   }[];
   territories: {
     id: number;
@@ -67,16 +68,20 @@ function Dashboard() {
       }
 
       const mappedData: DashboardData = {
-      stats: result.stats,
-      latestEvents: result.latestEvents,
-      sensors: result.sensors.map((s: any) => ({
-        id: s.id,
-        name: s.name,
-        location: (s.top && s.left) ? `Viršuje: ${s.top}, Kairėje: ${s.left}` : s.location,
-        status: s.status
-      })),
-      territories: result.territories
-    };
+        stats: result.stats,
+        latestEvents: result.latestEvents,
+        sensors: result.sensors.map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          location:
+            s.top && s.left
+              ? `Viršuje: ${s.top}, Kairėje: ${s.left}`
+              : s.location,
+          status: s.status,
+          battery: s.battery,
+        })),
+        territories: result.territories,
+      };
 
       setData(mappedData);
     } catch (err) {
@@ -225,12 +230,18 @@ function Dashboard() {
                         <div>
                           <strong>{sensor.name}</strong>
                           <p>{sensor.location}</p>
+                          <small
+                            style={{ color: sensor.battery ? "#666" : "#999" }}
+                          >
+                            Baterija:{" "}
+                            {sensor.battery ? `${sensor.battery}%` : "N/A"}
+                          </small>
                         </div>
                         <span
                           className={`sensor-status ${
                             sensor.status.toLowerCase() === "aktyvus"
                               ? "ok"
-                              : sensor.status.toLowerCase() === "suzadintas"
+                              : sensor.status.toLowerCase() === "sužadintas"
                                 ? "warn"
                                 : "off"
                           }`}
