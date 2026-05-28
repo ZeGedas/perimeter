@@ -1,4 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Sensorius } from '../../sensorius/entities/sensorius.entity';
 import { Dronas } from '../../dronas/entities/dronas.entity';
 
@@ -22,7 +28,7 @@ export class Ivykis {
   @Column({ nullable: true })
   fk_dronas: number;
 
-  @ManyToOne(() => Sensorius)
+  @ManyToOne(() => Sensorius, { onDelete: 'CASCADE' }) // Pridėk čia
   @JoinColumn({ name: 'fk_sensorius' })
   sensorius: Sensorius;
 

@@ -39,16 +39,6 @@ INSERT INTO `statusas` (`id_statusas`, `name`) VALUES
 (2, 'suzadintas'),
 (3, 'neveikia');
 
-CREATE TABLE `teritorija` (
-  `teritorijosID` int(11) NOT NULL AUTO_INCREMENT,
-  `pavadinimas` varchar(255) DEFAULT NULL,
-  `plotas` double DEFAULT NULL,
-  `perimetro_ilgis` double DEFAULT NULL,
-  `koordinates` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`teritorijosID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-
 CREATE TABLE `naudotojas` (
   `vartotojoID` int(11) NOT NULL AUTO_INCREMENT,
   `vardas` varchar(100) DEFAULT NULL,
@@ -57,20 +47,24 @@ CREATE TABLE `naudotojas` (
   `slaptazodis` varchar(255) DEFAULT NULL,
   `tel_numeris` varchar(50) DEFAULT NULL,
   `fk_role` int(11) NOT NULL,
-  `fk_teritorija` int(11) DEFAULT NULL,
+  `resetPasswordToken` VARCHAR(255) NULL,
+  `resetPasswordExpires` DATETIME NULL,
   PRIMARY KEY (`vartotojoID`),
   KEY `fk_role` (`fk_role`),
-  KEY `fk_teritorija` (`fk_teritorija`),
-  CONSTRAINT `naudotojas_ibfk_1` FOREIGN KEY (`fk_role`) REFERENCES `role` (`id_role`),
-  CONSTRAINT `naudotojas_ibfk_2` FOREIGN KEY (`fk_teritorija`) REFERENCES `teritorija` (`teritorijosID`)
+  CONSTRAINT `naudotojas_ibfk_1` FOREIGN KEY (`fk_role`) REFERENCES `role` (`id_role`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO `naudotojas` (`vardas`, `pavarde`, `el_pastas`, `slaptazodis`, `fk_role`) 
-VALUES ('admin', 'admin', 'admin@gmail.com', 'slaptazodis123', 2);
+CREATE TABLE `teritorija` (
+  `teritorijosID` int(11) NOT NULL AUTO_INCREMENT,
+  `pavadinimas` varchar(255) DEFAULT NULL,
+  `plotas` double DEFAULT NULL,
+  `perimetro_ilgis` double DEFAULT NULL,
+  `koordinates` varchar(255) DEFAULT NULL,
+  `fk_naudotojas` int(11) NOT NULL,
+  PRIMARY KEY (`teritorijosID`),
+  CONSTRAINT `fk_teritorija_naudotojas` FOREIGN KEY (`fk_naudotojas`) REFERENCES `naudotojas` (`vartotojoID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-ALTER TABLE naudotojas
-ADD COLUMN resetPasswordToken VARCHAR(255) NULL,
-ADD COLUMN resetPasswordExpires DATETIME NULL;
 
 CREATE TABLE `dronas` (
   `dronoID` int(11) NOT NULL AUTO_INCREMENT,
@@ -87,6 +81,7 @@ CREATE TABLE `dronas` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `sensorius` (
+  `tuyaDeviceId` varchar(255) NULL,
   `daviklioID` int(11) NOT NULL AUTO_INCREMENT,
   `tipas` varchar(50) DEFAULT NULL,
   `koordinates` varchar(255) DEFAULT NULL,
@@ -110,7 +105,7 @@ CREATE TABLE `ivykis` (
   PRIMARY KEY (`ivykioID`),
   KEY `fk_sensorius` (`fk_sensorius`),
   KEY `fk_dronas` (`fk_dronas`),
-  CONSTRAINT `ivykis_ibfk_1` FOREIGN KEY (`fk_sensorius`) REFERENCES `sensorius` (`daviklioID`),
+  CONSTRAINT `ivykis_ibfk_1` FOREIGN KEY (`fk_sensorius`) REFERENCES `sensorius` (`daviklioID`) ON DELETE CASCADE,
   CONSTRAINT `ivykis_ibfk_2` FOREIGN KEY (`fk_dronas`) REFERENCES `dronas` (`dronoID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

@@ -6,11 +6,14 @@ import { AuthService } from './auth.service';
 import { NaudotojasModule } from '../naudotojas/naudotojas.module';
 import { MailService } from './mail.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { Teritorija } from 'src/teritorija/entities/teritorija.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
     NaudotojasModule,
     forwardRef(() => NaudotojasModule),
+    TypeOrmModule.forFeature([Teritorija]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

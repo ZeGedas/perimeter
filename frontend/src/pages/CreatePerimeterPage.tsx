@@ -9,12 +9,15 @@ function CreatePerimeterPage() {
   const [housePos, setHousePos] = useState({ top: "50%", left: "50%" });
   const [mode, setMode] = useState<"sensor" | "house">("sensor");
   const [nextId, setNextId] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  // Modal būsenos
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingSensor, setPendingSensor] = useState<Partial<Sensor>>({});
 
   useEffect(() => {
     const fetchExistingConfig = async () => {
       try {
-        const response = await fetch("http://localhost:3000/teritorija", {
+        const response = await fetch("http://localhost:3000/teritorija/my", {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
@@ -61,37 +64,51 @@ function CreatePerimeterPage() {
     fetchExistingConfig();
   }, []);
 
-  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const surface = e.currentTarget.querySelector(".site-map-surface");
-    if (!surface) return;
-    const rect = surface.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    if (x < 0 || x > 100 || y < 0 || y > 100) return;
-
-    const formattedTop = `${y.toFixed(1)}%`;
-    const formattedLeft = `${x.toFixed(1)}%`;
-
+const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (mode === "house") {
-      setHousePos({ top: formattedTop, left: formattedLeft });
+      const surface = e.currentTarget.querySelector(".site-map-surface");
+      if (!surface) return;
+      const rect = surface.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      setHousePos({ top: `${y.toFixed(1)}%`, left: `${x.toFixed(1)}%` });
     } else {
-      const newSensor: Sensor = {
-        id: `S${Date.now()}`,
-        label: `D${nextId}`,
-        top: formattedTop,
-        left: formattedLeft,
+      const surface = e.currentTarget.querySelector(".site-map-surface");
+      if (!surface) return;
+      const rect = surface.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      setPendingSensor({
+        top: `${y.toFixed(1)}%`,
+        left: `${x.toFixed(1)}%`,
         side: x < 20 ? "west" : x > 80 ? "east" : y < 20 ? "north" : "south",
-        status: "normal",
-      };
-      setSensors([...sensors, newSensor]);
-      setNextId(nextId + 1);
+      });
+      setIsModalOpen(true);
     }
+  };
+
+  const confirmAddSensor = (pavadinimas: string, tuyaDeviceId: string) => {
+    const newSensor: Sensor = {
+      ...pendingSensor,
+      id: `S${Date.now()}`,
+      label: pavadinimas || `D${nextId}`,
+      status: "normal",
+      tuyaDeviceId: tuyaDeviceId,
+    } as Sensor;
+
+    setSensors([...sensors, newSensor]);
+    setNextId(nextId + 1);
+    setIsModalOpen(false);
+    setPendingSensor({});
   };
 
   const handleSave = async () => {
     const config = {
       house: housePos,
-      sensors: sensors,
+      sensors: sensors.map((s) => ({
+        ...s,
+        tuyaDeviceId: s.tuyaDeviceId })),
     };
 
     try {
@@ -143,6 +160,23 @@ function CreatePerimeterPage() {
             </button>
           </div>
         </header>
+
+        {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Sensoriaus nustatymai</h2>
+            <input id="in-pavadinimas" placeholder="Pavadinimas" />
+            <input id="in-tuyaid" placeholder="Tuya Device ID" />
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button onClick={() => setIsModalOpen(false)}>Atšaukti</button>
+              <button onClick={() => confirmAddSensor(
+                (document.getElementById('in-pavadinimas') as HTMLInputElement).value,
+                (document.getElementById('in-tuyaid') as HTMLInputElement).value
+              )}>Pridėti</button>
+            </div>
+          </div>
+        </div>
+      )}
 
         <div className="map-page-grid">
           <div className="interactive-wrapper" onClick={handleMapClick} style={{ cursor: "crosshair" }}>
@@ -200,3 +234,7 @@ function CreatePerimeterPage() {
 }
 
 export default CreatePerimeterPage;
+
+function setIsLoading(arg0: boolean) {
+  throw new Error("Function not implemented.");
+}

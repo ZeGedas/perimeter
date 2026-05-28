@@ -3,6 +3,7 @@ import "./PerimeterMap.css";
 export type SensorStatus = "normal" | "triggered";
 
 export type Sensor = {
+  tuyaDeviceId: any;
   id: string;
   label: string;
   top: string;

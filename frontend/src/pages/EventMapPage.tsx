@@ -1,55 +1,62 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PerimeterMap, { type Sensor } from "./PerimeterMap";
 import "./PerimeterMap.css";
 
-const baseSensors: Sensor[] = [
-  { id: "S1", label: "D1", top: "8%", left: "18%", side: "north" },
-  { id: "S2", label: "D2", top: "8%", left: "36%", side: "north" },
-  { id: "S3", label: "D3", top: "8%", left: "54%", side: "north" },
-  { id: "S4", label: "D4", top: "8%", left: "72%", side: "north" },
-  { id: "S5", label: "D5", top: "24%", left: "91%", side: "east" },
-  { id: "S6", label: "D6", top: "42%", left: "91%", side: "east" },
-  { id: "S7", label: "D7", top: "60%", left: "91%", side: "east" },
-  { id: "S8", label: "D8", top: "78%", left: "91%", side: "east" },
-  { id: "S9", label: "D9", top: "91%", left: "72%", side: "south" },
-  { id: "S10", label: "D10", top: "91%", left: "54%", side: "south" },
-  { id: "S11", label: "D11", top: "91%", left: "36%", side: "south" },
-  { id: "S12", label: "D12", top: "91%", left: "18%", side: "south" },
-  { id: "S13", label: "D13", top: "78%", left: "8%", side: "west" },
-  { id: "S14", label: "D14", top: "60%", left: "8%", side: "west" },
-  { id: "S15", label: "D15", top: "42%", left: "8%", side: "west" },
-  { id: "S16", label: "D16", top: "24%", left: "8%", side: "west" },
-];
-
-const eventData: Record<string, { title: string; time: string; description: string; triggered: string[] }> = {
-  "101": {
-    title: "Judesys šiaurinėje zonoje",
-    time: "2026-03-07 10:42",
-    description: "Užfiksuotas vieno daviklio sužadinimas šiaurinėje sklypo dalyje.",
-    triggered: ["D2"],
-  },
-  "102": {
-    title: "Bandymas kirsti rytinį perimetrą",
-    time: "2026-03-07 10:31",
-    description: "Sužadinti keli gretimi rytinio perimetro davikliai, todėl įvykio žemėlapyje jie pažymėti kartu.",
-    triggered: ["D6", "D7"],
-  },
-  "103": {
-    title: "Pietinės linijos vibracija",
-    time: "2026-03-07 10:18",
-    description: "Vibracijos įvykis palei pietinę sklypo ribą, su kelių daviklių sužadinimu.",
-    triggered: ["D10", "D11", "D12"],
-  },
-};
-
 function EventMapPage() {
-  const { eventId = "101" } = useParams();
-  const event = eventData[eventId] ?? eventData["101"];
+  const { eventId } = useParams();
+  const [event, setEvent] = useState<any>(null);
+  const [sensors, setSensors] = useState<Sensor[]>([]);
+  const [housePos, setHousePos] = useState({ top: "50%", left: "50%" });
+  const [isLoading, setIsLoading] = useState(true);
 
-  const eventSensors = baseSensors.map((sensor) => ({
-    ...sensor,
-    status: event.triggered.includes(sensor.label) ? "triggered" as const : "normal" as const,
-  }));
+  useEffect(() => {
+    const headers = {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    };
+
+    // 1. Gauname įvykio duomenis
+    fetch(`http://localhost:3000/ivykis/${eventId}`, { headers })
+      .then((res) => res.json())
+      .then((eventData) => {
+        setEvent(eventData);
+
+        // 2. Gauname teritoriją
+        return fetch("http://localhost:3000/teritorija", { headers })
+          .then((res) => res.json())
+          .then((data) => {
+            const latest = data[data.length - 1];
+            setHousePos({
+              top: latest.house_top || "50%",
+              left: latest.house_left || "50%",
+            });
+
+            // NAUJA LOGIKA: Naudojame eventData vietoj event (kadangi event dar nebuvo nustatytas)
+            const triggeredList =
+              eventData.triggeredIds ||
+              (eventData.fk_sensorius ? [eventData.fk_sensorius] : []);
+
+            const formattedSensors = latest.sensoriai.map((s: any) => ({
+              id: `S${s.sensoriausID}`,
+              label: s.pavadinimas || `D${s.sensoriausID}`,
+              top: s.top,
+              left: s.left,
+              side: s.side,
+              // DABAR LYGINAME SU ATSIŲSTU ID IŠ BACKEND'O
+              status:
+                Number(s.sensoriausID) === Number(eventData.triggeredSensorId)
+                  ? "triggered"
+                  : "normal",
+            }));
+            setSensors(formattedSensors);
+          });
+      })
+      .catch((err) => console.error("Klaida kraunant duomenis:", err))
+      .finally(() => setIsLoading(false));
+  }, [eventId]);
+
+  if (isLoading) return <div>Kraunama...</div>;
+  if (!event) return <div>Įvykis nerastas.</div>;
 
   return (
     <div className="map-layout">
@@ -57,19 +64,24 @@ function EventMapPage() {
         <header className="topbar">
           <div>
             <h1>Įvykio žemėlapis</h1>
-            <p>{event.description}</p>
+            <p>
+              {event.description ||
+                "Detalus įvykio stebėjimas realiuoju laiku."}
+            </p>
           </div>
-
           <div className="topbar-actions">
-            <Link to="/perimeter-map" className="secondary-btn map-link-btn">Atgal į perimetro žemėlapį</Link>
+            <Link to="/perimeter-map" className="secondary-btn map-link-btn">
+              Atgal į perimetro žemėlapį
+            </Link>
           </div>
         </header>
 
         <div className="map-page-grid event-page-grid">
           <PerimeterMap
-            sensors={eventSensors}
+            sensors={sensors}
+            housePos={housePos}
             title={event.title}
-            subtitle={`Įvykio laikas: ${event.time}. Raudonai pažymėti sužadinti davikliai.`}
+            subtitle={`Laikas: ${new Date(event.startTime).toLocaleString("lt-LT")}`}
           />
 
           <section className="panel event-panel">
@@ -81,28 +93,30 @@ function EventMapPage() {
             <div className="event-summary-card">
               <div className="summary-row">
                 <span>Būsena</span>
-                <strong className="summary-alert">Aktyvus įvykis</strong>
+                <strong
+                  className={event.endTime ? "summary-done" : "summary-alert"}
+                >
+                  {event.endTime ? "Užbaigtas" : "Aktyvus"}
+                </strong>
               </div>
               <div className="summary-row">
-                <span>Sužadinti davikliai</span>
-                <strong>{event.triggered.join(", ")}</strong>
-              </div>
-              <div className="summary-row">
-                <span>Objektas</span>
-                <strong>Pagrindinis sklypas</strong>
+                <span>Teritorija</span>
+                <strong>{event.territory || "Pagrindinis perimetras"}</strong>
               </div>
             </div>
 
             <div className="triggered-sensor-list">
-              {event.triggered.map((sensorId) => (
-                <div key={sensorId} className="triggered-sensor-item">
-                  <span className="triggered-dot"></span>
-                  <div>
-                    <strong>{sensorId}</strong>
-                    <p>Daviklis pažymėtas įvykio žemėlapyje kaip sužadintas.</p>
+              {sensors
+                .filter((s) => s.status === "triggered")
+                .map((s) => (
+                  <div key={s.id} className="triggered-sensor-item">
+                    <span className="triggered-dot"></span>
+                    <div>
+                      <strong>{s.label}</strong>
+                      <p>Šis daviklis suveikė įvykio metu.</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           </section>
         </div>

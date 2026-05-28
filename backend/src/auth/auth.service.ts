@@ -12,6 +12,9 @@ import { RegisterDto } from './dto/register.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { MailService } from './mail.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Teritorija } from '../teritorija/entities/teritorija.entity';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +22,8 @@ export class AuthService {
     private readonly naudotojasService: NaudotojasService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
+    @InjectRepository(Teritorija)
+    private readonly teritorijaRepository: Repository<Teritorija>,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -38,6 +43,17 @@ export class AuthService {
       fk_role: registerDto.fk_role ?? 1, // pakeisti i paprasto naudotojo role ID
     });
 
+    try {
+      await this.teritorijaRepository.save({
+        pavadinimas: 'Mano teritorija',
+        house_top: '50%',
+        house_left: '50%',
+        fk_naudotojas: createdUser.vartotojoID, // Naudojam ką tik sukurto vartotojo ID
+      });
+    } catch (error) {
+      console.error('Klaida kuriant teritoriją:', error);
+    }
+
     const payload = {
       sub: createdUser.vartotojoID,
       email: createdUser.el_pastas,
@@ -56,7 +72,6 @@ export class AuthService {
         el_pastas: createdUser.el_pastas,
         tel_numeris: createdUser.tel_numeris,
         fk_role: createdUser.fk_role,
-        fk_teritorija: createdUser.fk_teritorija,
       },
     };
   }
@@ -96,7 +111,6 @@ export class AuthService {
         el_pastas: user.el_pastas,
         tel_numeris: user.tel_numeris,
         fk_role: user.fk_role,
-        fk_teritorija: user.fk_teritorija,
       },
     };
   }

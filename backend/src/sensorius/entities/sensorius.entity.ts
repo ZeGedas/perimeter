@@ -1,4 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Statusas } from '../../statusas/entities/statusas.entity';
 import { Teritorija } from '../../teritorija/entities/teritorija.entity';
 
@@ -6,6 +12,9 @@ import { Teritorija } from '../../teritorija/entities/teritorija.entity';
 export class Sensorius {
   @PrimaryGeneratedColumn()
   daviklioID!: number;
+
+  @Column({ length: 255, nullable: true })
+  tuyaDeviceId!: string;
 
   @Column({ length: 50, nullable: true })
   pavadinimas!: string;

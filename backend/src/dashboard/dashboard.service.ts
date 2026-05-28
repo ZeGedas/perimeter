@@ -5,74 +5,74 @@ import { DataSource } from 'typeorm';
 export class DashboardService {
   constructor(private readonly dataSource: DataSource) {}
 
-  async getSummary() {
-    const [activeEventsRows] = await Promise.all([
-      this.dataSource.query(`
-        SELECT COUNT(*) AS count
-        FROM ivykis
-        WHERE pabaigos_laikas IS NULL
-      `),
-    ]);
+  async getSummary(userId: number) {
+    // 1. Aktyvūs įvykiai
+    const activeEventsRows = await this.dataSource.query(
+      `SELECT COUNT(*) as count 
+       FROM ivykis i
+       JOIN sensorius s ON i.fk_sensorius = s.daviklioID
+       JOIN teritorija t ON s.fk_teritorija = t.teritorijosID
+       WHERE i.pabaigos_laikas IS NULL AND t.fk_naudotojas = ?`,
+      [userId],
+    );
 
-    const [activeSensorsRows] = await Promise.all([
-      this.dataSource.query(`
-        SELECT COUNT(*) AS count
-        FROM sensorius s
-        INNER JOIN statusas st ON st.id_statusas = s.fk_statusas
-        WHERE st.name = 'aktyvus'
-      `),
-    ]);
+    // 2. Aktyvūs sensoriai
+    const activeSensorsRows = await this.dataSource.query(
+      `SELECT COUNT(*) AS count
+       FROM sensorius s
+       INNER JOIN statusas st ON st.id_statusas = s.fk_statusas
+       INNER JOIN teritorija t ON s.fk_teritorija = t.teritorijosID
+       WHERE st.name = 'aktyvus' AND t.fk_naudotojas = ?`,
+      [userId],
+    );
 
-    const [territoryCountRows] = await Promise.all([
-      this.dataSource.query(`
-        SELECT COUNT(*) AS count
-        FROM teritorija
-      `),
-    ]);
+    // 3. Teritorijų kiekis
+    const territoryCountRows = await this.dataSource.query(
+      `SELECT COUNT(*) AS count
+       FROM teritorija
+       WHERE fk_naudotojas = ?`,
+      [userId],
+    );
 
-    const latestEvents = await this.dataSource.query(`
-      SELECT 
-        i.ivykioID AS id,
-        COALESCE(s.tipas, 'Sensoriaus suveikimas') AS type,
-        COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS territory,
-        i.pradzios_laikas AS time
-      FROM ivykis i
-      INNER JOIN sensorius s ON s.daviklioID = i.fk_sensorius
-      LEFT JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
-      ORDER BY i.pradzios_laikas DESC
-      LIMIT 5
-    `);
+    // 4. Naujausi įvykiai
+    const latestEvents = await this.dataSource.query(
+      `SELECT i.ivykioID AS id, COALESCE(s.pavadinimas, 'Sensoriaus suveikimas') AS type,
+              COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS territory, i.pradzios_laikas AS time
+       FROM ivykis i
+       INNER JOIN sensorius s ON s.daviklioID = i.fk_sensorius
+       INNER JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
+       WHERE t.fk_naudotojas = ?
+       ORDER BY i.pradzios_laikas DESC LIMIT 5`,
+      [userId],
+    );
 
-    const sensors = await this.dataSource.query(`
-  SELECT
-    s.daviklioID AS id,
-    COALESCE(s.pavadinimas, s.tipas, CONCAT('Sensorius #', s.daviklioID)) AS name,
-    COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS location,
-    COALESCE(st.name, 'neveikia') AS status,
-    s.top,
-    s.left
-  FROM sensorius s
-  LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
-  LEFT JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
-  ORDER BY s.daviklioID DESC
-  LIMIT 6
-`);
+    // 5. Sensorių sąrašas
+    const sensors = await this.dataSource.query(
+      `SELECT s.daviklioID AS id, s.pavadinimas AS name, t.pavadinimas AS location, 
+              COALESCE(st.name, 'neveikia') AS status, s.top, s.left
+       FROM sensorius s
+       LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
+       LEFT JOIN teritorija t ON t.teritorijosID = s.fk_teritorija
+       WHERE t.fk_naudotojas = ?
+       ORDER BY s.daviklioID DESC LIMIT 6`,
+      [userId],
+    );
 
-    const territoryRows = await this.dataSource.query(`
-      SELECT
-        t.teritorijosID AS id,
-        COALESCE(t.pavadinimas, CONCAT('Teritorija #', t.teritorijosID)) AS name,
-        COUNT(s.daviklioID) AS sensorCount,
-        SUM(CASE WHEN st.name = 'neveikia' THEN 1 ELSE 0 END) AS offCount,
-        SUM(CASE WHEN st.name = 'suzadintas' THEN 1 ELSE 0 END) AS warningCount
-      FROM teritorija t
-      LEFT JOIN sensorius s ON s.fk_teritorija = t.teritorijosID
-      LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
-      GROUP BY t.teritorijosID, t.pavadinimas
-      ORDER BY t.teritorijosID ASC
-      LIMIT 6
-    `);
+    // 6. Teritorijų statistika
+    const territoryRows = await this.dataSource.query(
+      `SELECT t.teritorijosID AS id, t.pavadinimas AS name, COUNT(s.daviklioID) AS sensorCount,
+              SUM(CASE WHEN st.name = 'neveikia' THEN 1 ELSE 0 END) AS offCount,
+              SUM(CASE WHEN st.name = 'suzadintas' THEN 1 ELSE 0 END) AS warningCount
+       FROM teritorija t
+       LEFT JOIN sensorius s ON s.fk_teritorija = t.teritorijosID
+       LEFT JOIN statusas st ON st.id_statusas = s.fk_statusas
+       WHERE t.fk_naudotojas = ?
+       GROUP BY t.teritorijosID, t.pavadinimas
+       ORDER BY t.teritorijosID ASC LIMIT 6`,
+      [userId],
+    );
 
+    // Formatuojame teritorijų būsenas
     const territories = territoryRows.map((row: any) => {
       let status: 'secure' | 'warning' | 'alert' = 'secure';
       let description = `Sensorių skaičius: ${Number(row.sensorCount) || 0}`;

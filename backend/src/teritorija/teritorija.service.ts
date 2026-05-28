@@ -45,8 +45,9 @@ export class TeritorijaService {
         left: s.left,
         side: s.side,
         fk_teritorija: savedTeritorija.teritorijosID,
-        tipas: 'unknown', // galima vėliau atnaujinti pagal realią situaciją
-        fk_statusas: 1, // placeholder statusas, galima vėliau atnaujinti pagal realią situaciją
+        tipas: s.tipas || 'PIR Daviklis',
+        fk_statusas: 1,
+        tuyaDeviceId: s.tuyaDeviceId,
       }));
 
       try {
@@ -82,4 +83,14 @@ export class TeritorijaService {
   async remove(id: number) {
     return await this.teritorijaRepository.delete({ teritorijosID: id });
   }
+
+  async findForUser(userId: number) {
+  const teritorija = await this.teritorijaRepository.findOne({ 
+    where: { fk_naudotojas: userId },
+    relations: ['sensoriai'] 
+  });
+  
+  if (!teritorija) return null;
+  return teritorija;
+}
 }

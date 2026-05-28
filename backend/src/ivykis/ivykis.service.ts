@@ -16,7 +16,7 @@ export class IvykisService {
       `
       SELECT
         i.ivykioID AS id,
-        COALESCE(s.tipas, 'Sensoriaus suveikimas') AS title,
+        COALESCE(s.pavadinimas, 'Sensoriaus suveikimas') AS title,
         COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS territory,
         i.pradzios_laikas AS startTime,
         i.pabaigos_laikas AS endTime,
@@ -39,7 +39,8 @@ export class IvykisService {
       `
       SELECT
         i.ivykioID AS id,
-        COALESCE(s.tipas, 'Sensoriaus suveikimas') AS title,
+        i.fk_sensorius AS triggeredSensorId,
+        COALESCE(s.pavadinimas, 'Sensoriaus suveikimas') AS title,
         COALESCE(t.pavadinimas, 'Nežinoma teritorija') AS territory,
         i.pradzios_laikas AS startTime,
         i.pabaigos_laikas AS endTime,

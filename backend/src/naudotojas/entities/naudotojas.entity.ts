@@ -25,9 +25,6 @@ export class Naudotojas {
   @Column()
   fk_role!: number;
 
-  @Column({ nullable: true })
-  fk_teritorija!: number;
-
   /*@ManyToOne(() => Role)
   @JoinColumn({ name: 'fk_role' })
   role: Role;

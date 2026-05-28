@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { TeritorijaService } from './teritorija.service';
 import { CreateTeritorijaDto } from './dto/create-teritorija.dto';
 import { UpdateTeritorijaDto } from './dto/update-teritorija.dto';
@@ -21,10 +31,11 @@ export class TeritorijaController {
   }
 
   @Get('my')
-  findMy() {
-    return this.teritorijaService.findAll;
+  @UseGuards(JwtAuthGuard)
+  findMy(@Req() req: any) {
+    const userId = req.user.sub;
+    return this.teritorijaService.findForUser(userId);
   }
-
   @Get()
   findAll() {
     return this.teritorijaService.findAll();
@@ -36,7 +47,10 @@ export class TeritorijaController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeritorijaDto: UpdateTeritorijaDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateTeritorijaDto: UpdateTeritorijaDto,
+  ) {
     return this.teritorijaService.update(+id, updateTeritorijaDto);
   }
 
