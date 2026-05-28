@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PerimeterMap, { type Sensor } from "./PerimeterMap";
+import { DroneFeed } from "./DroneFeed";
 import "./PerimeterMap.css";
 
 function EventMapPage() {
@@ -9,19 +10,32 @@ function EventMapPage() {
   const [sensors, setSensors] = useState<Sensor[]>([]);
   const [housePos, setHousePos] = useState({ top: "50%", left: "50%" });
   const [isLoading, setIsLoading] = useState(true);
+  const [coordinates, setCoordinates] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const headers = {
       Authorization: `Bearer ${localStorage.getItem("token")}`,
     };
 
-    // 1. Gauname įvykio duomenis
+    // 1. Get event data
     fetch(`http://localhost:3000/ivykis/${eventId}`, { headers })
       .then((res) => res.json())
       .then((eventData) => {
         setEvent(eventData);
+        
+        // Parse coordinates if available
+        if (eventData.coordinates) {
+          const parts = eventData.coordinates.split(/[ ,]+/);
+          if (parts.length >= 2) {
+            const x = parseFloat(parts[0]);
+            const y = parseFloat(parts[1]);
+            if (!isNaN(x) && !isNaN(y)) {
+              setCoordinates({ x, y });
+            }
+          }
+        }
 
-        // 2. Gauname teritoriją
+        // 2. Get territory data
         return fetch("http://localhost:3000/teritorija", { headers })
           .then((res) => res.json())
           .then((data) => {
@@ -31,7 +45,6 @@ function EventMapPage() {
               left: latest.house_left || "50%",
             });
 
-            // NAUJA LOGIKA: Naudojame eventData vietoj event (kadangi event dar nebuvo nustatytas)
             const triggeredList =
               eventData.triggeredIds ||
               (eventData.fk_sensorius ? [eventData.fk_sensorius] : []);
@@ -42,7 +55,6 @@ function EventMapPage() {
               top: s.top,
               left: s.left,
               side: s.side,
-              // DABAR LYGINAME SU ATSIŲSTU ID IŠ BACKEND'O
               status:
                 Number(s.sensoriausID) === Number(eventData.triggeredSensorId)
                   ? "triggered"
@@ -51,76 +63,113 @@ function EventMapPage() {
             setSensors(formattedSensors);
           });
       })
-      .catch((err) => console.error("Klaida kraunant duomenis:", err))
+      .catch((err) => console.error("Error loading data:", err))
       .finally(() => setIsLoading(false));
   }, [eventId]);
 
-  if (isLoading) return <div>Kraunama...</div>;
-  if (!event) return <div>Įvykis nerastas.</div>;
+  const handleFlightComplete = (newEventId?: number) => {
+    console.log("Flight completed for event:", newEventId || eventId);
+    // Refresh event data if needed
+    window.location.reload();
+  };
+
+  if (isLoading) return <div className="loading-screen">Loading event data...</div>;
+  if (!event) return <div className="error-screen">Event not found.</div>;
 
   return (
-    <div className="map-layout">
-      <main className="map-content">
-        <header className="topbar">
-          <div>
-            <h1>Įvykio žemėlapis</h1>
-            <p>
-              {event.description ||
-                "Detalus įvykio stebėjimas realiuoju laiku."}
-            </p>
+    <div className="split-view-layout">
+      {/* Left Side - Drone Video Feed */}
+      <div className="split-left">
+        <div className="split-header">
+          <h2>🎥 Live Drone Feed</h2>
+          <div className="event-info-badge">
+            <span className="event-status-badge">
+              {event.endTime ? "Completed" : "Active"}
+            </span>
+            <span className="event-id-badge">Event #{eventId}</span>
           </div>
-          <div className="topbar-actions">
-            <Link to="/perimeter-map" className="secondary-btn map-link-btn">
-              Atgal į perimetro žemėlapį
-            </Link>
+        </div>
+        <DroneFeed 
+          eventId={parseInt(eventId!)}
+          coordinates={coordinates}
+          onFlightComplete={handleFlightComplete}
+          autoCreateEvent={false}
+        />
+      </div>
+
+      {/* Right Side - Map and Event Details */}
+      <div className="split-right">
+        <div className="split-header">
+          <h2>🗺️ Perimeter Map & Event Details</h2>
+          <Link to="/perimeter-map" className="secondary-btn">
+            Back to Map
+          </Link>
+        </div>
+        
+        <div className="split-content">
+          {/* Map Section */}
+          <div className="map-section">
+            <PerimeterMap
+              sensors={sensors}
+              housePos={housePos}
+              title={event.title}
+              subtitle={`Time: ${new Date(event.startTime).toLocaleString("lt-LT")}`}
+            />
           </div>
-        </header>
 
-        <div className="map-page-grid event-page-grid">
-          <PerimeterMap
-            sensors={sensors}
-            housePos={housePos}
-            title={event.title}
-            subtitle={`Laikas: ${new Date(event.startTime).toLocaleString("lt-LT")}`}
-          />
-
-          <section className="panel event-panel">
-            <div className="panel-header">
-              <h2>Įvykio detalės</h2>
-              <span>ID #{eventId}</span>
-            </div>
-
+          {/* Event Details Section */}
+          <div className="event-details-section">
             <div className="event-summary-card">
+              <h3>Event Details</h3>
               <div className="summary-row">
-                <span>Būsena</span>
-                <strong
-                  className={event.endTime ? "summary-done" : "summary-alert"}
-                >
-                  {event.endTime ? "Užbaigtas" : "Aktyvus"}
+                <span>Status</span>
+                <strong className={event.endTime ? "summary-done" : "summary-alert"}>
+                  {event.endTime ? "Completed" : "Active"}
                 </strong>
               </div>
               <div className="summary-row">
-                <span>Teritorija</span>
-                <strong>{event.territory || "Pagrindinis perimetras"}</strong>
+                <span>Territory</span>
+                <strong>{event.territory || "Main Perimeter"}</strong>
               </div>
+              {coordinates && (
+                <div className="summary-row">
+                  <span>Coordinates</span>
+                  <strong>({coordinates.x}, {coordinates.y})</strong>
+                </div>
+              )}
+              <div className="summary-row">
+                <span>Start Time</span>
+                <strong>{new Date(event.startTime).toLocaleString("lt-LT")}</strong>
+              </div>
+              {event.endTime && (
+                <div className="summary-row">
+                  <span>End Time</span>
+                  <strong>{new Date(event.endTime).toLocaleString("lt-LT")}</strong>
+                </div>
+              )}
             </div>
 
             <div className="triggered-sensor-list">
-              {sensors
-                .filter((s) => s.status === "triggered")
-                .map((s) => (
-                  <div key={s.id} className="triggered-sensor-item">
-                    <span className="triggered-dot"></span>
-                    <div>
-                      <strong>{s.label}</strong>
-                      <p>Šis daviklis suveikė įvykio metu.</p>
+              <h3>Triggered Sensors</h3>
+              {sensors.filter((s) => s.status === "triggered").length > 0 ? (
+                sensors
+                  .filter((s) => s.status === "triggered")
+                  .map((s) => (
+                    <div key={s.id} className="triggered-sensor-item">
+                      <span className="triggered-dot"></span>
+                      <div>
+                        <strong>{s.label}</strong>
+                        <p>This sensor was triggered during the event.</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+              ) : (
+                <p className="no-sensors">No sensors triggered for this event.</p>
+              )}
             </div>
-          </section>
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

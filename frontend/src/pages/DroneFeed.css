@@ -1,0 +1,188 @@
+.drone-feed-container {
+  background: #1a1a2e;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.drone-feed-header {
+  padding: 15px 20px;
+  background: #16213e;
+  border-bottom: 1px solid #0f3460;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drone-feed-header h3 {
+  margin: 0;
+  color: #e94560;
+  font-size: 1.2rem;
+}
+
+.drone-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: #a0a0a0;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.connected {
+  background: #4caf50;
+  box-shadow: 0 0 5px #4caf50;
+  animation: pulse 2s infinite;
+}
+
+.status-dot.disconnected {
+  background: #f44336;
+}
+
+.fps-counter {
+  background: #0f3460;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.drone-video-wrapper {
+  position: relative;
+  background: #000;
+  min-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drone-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.drone-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #666;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.drone-placeholder p {
+  margin: 5px 0;
+}
+
+.drone-hint {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.flight-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  z-index: 10;
+}
+
+.flight-spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #e94560;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.drone-controls {
+  padding: 15px 20px;
+  background: #16213e;
+  display: flex;
+  gap: 12px;
+}
+
+.fly-button, .screenshot-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.fly-button {
+  background: #e94560;
+  color: white;
+  flex: 1;
+}
+
+.fly-button:hover:not(:disabled) {
+  background: #c73e56;
+  transform: translateY(-2px);
+}
+
+.fly-button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
+
+.screenshot-button {
+  background: #0f3460;
+  color: white;
+}
+
+.screenshot-button:hover:not(:disabled) {
+  background: #1a4a8a;
+  transform: translateY(-2px);
+}
+
+.screenshot-button:disabled {
+  background: #333;
+  cursor: not-allowed;
+}
+
+.flight-status-message {
+  padding: 10px 20px;
+  background: #0f3460;
+  border-top: 1px solid #e94560;
+  color: #e94560;
+  font-size: 0.9rem;
+  text-align: center;
+}
