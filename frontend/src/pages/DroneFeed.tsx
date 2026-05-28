@@ -224,7 +224,7 @@ export function DroneFeed({
   return (
     <div className="drone-feed-container">
       <div className="drone-feed-header">
-        <h3>Live Drone Feed</h3>
+        <h3>Tiesioginė drono transliacija</h3>
         <div className="drone-status">
           <span className={`status-dot ${isConnected ? "connected" : "disconnected"}`}></span>
           <span>{isConnected ? "Connected" : "Disconnected"}</span>
@@ -241,8 +241,8 @@ export function DroneFeed({
         <canvas ref={canvasRef} className="drone-canvas" />
         {!isConnected && (
           <div className="drone-placeholder">
-            <p>Waiting for drone connection...</p>
-            <p className="drone-hint">Make sure Webots is running</p>
+            <p>Laukiama drono prisijungimo...</p>
+            <p className="drone-hint">Įsitikinkite, kad Webots veikia</p>
           </div>
         )}
         {isFlying && (
@@ -268,7 +268,7 @@ export function DroneFeed({
           disabled={!isConnected || !currentEventId}
           className="screenshot-button"
         >
-          📸 Screenshot
+          📸 Padaryti ekrano kopiją
         </button>
       </div>
       

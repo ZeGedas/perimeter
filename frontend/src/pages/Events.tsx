@@ -259,7 +259,7 @@ function LiveVideoFeed() {
   return (
     <div>
       <div style={{ marginBottom: '10px' }}>
-        <strong>Live Drone Feed</strong>
+        <strong>Tiesioginė drono transliacija</strong>
         <span style={{ marginLeft: '10px', color: isConnected ? '#4caf50' : '#f44336' }}>
           {isConnected ? '● LIVE' : '○ OFFLINE'}
         </span>
@@ -276,7 +276,7 @@ function LiveVideoFeed() {
       />
       {!isConnected && (
         <p style={{ color: '#999', marginTop: '10px', fontSize: '14px' }}>
-          Waiting for drone connection...
+          Laukiama drono prisijungimo...
         </p>
       )}
     </div>
@@ -346,7 +346,7 @@ function RecordedVideoFeed({ eventId }: { eventId: number }) {
   if (loading) {
     return (
       <div>
-        <strong>Recorded Footage (Event #{eventId})</strong>
+        <strong>Nufilmuota medžiaga (Event #{eventId})</strong>
         <p style={{ color: '#999', marginTop: '10px' }}>Loading frames...</p>
       </div>
     );
@@ -355,10 +355,10 @@ function RecordedVideoFeed({ eventId }: { eventId: number }) {
   if (error) {
     return (
       <div>
-        <strong>Recorded Footage (Event #{eventId})</strong>
+        <strong>Nufilmuota medžiaga (Event #{eventId})</strong>
         <p style={{ color: '#f44336', marginTop: '10px' }}>{error}</p>
         <p style={{ color: '#999', fontSize: '12px' }}>
-          Make sure your frames are in: /public/frames/frame_00000.ppm, frame_00001.ppm, etc.
+          Įsitikinkite, kad jūsų kadrų failai yra: /public/frames/frame_00000.ppm, frame_00001.ppm, ir t.t.
         </p>
       </div>
     );
@@ -367,7 +367,7 @@ function RecordedVideoFeed({ eventId }: { eventId: number }) {
   if (totalFrames === 0) {
     return (
       <div>
-        <strong>Recorded Footage (Event #{eventId})</strong>
+        <strong>Nufilmuota medžiaga (Event #{eventId})</strong>
         <p style={{ color: '#999', marginTop: '10px' }}>No frames found.</p>
       </div>
     );
@@ -379,7 +379,7 @@ function RecordedVideoFeed({ eventId }: { eventId: number }) {
   return (
     <div>
       <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <strong>📹 Recorded Footage (Event #{eventId})</strong>
+        <strong>📹 Nufilmuota medžiaga (Event #{eventId})</strong>
         <div>
           <button 
             onClick={() => setIsPlaying(!isPlaying)}
