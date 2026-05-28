@@ -133,58 +133,49 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async handleMotionDetected(devId: string) {
-  console.log(`🔍 [DEBUG] handleMotionDetected iškviestas su devId: "${devId}"`);
-
-  // --- DIAGNOSTIKOS BLOKAS ---
-  // Pamatysime visą sąrašą sensorių, kad suprastume, koks ID iš tikrųjų yra DB
-  const visiSensoriai = await this.sensoriusRepository.find();
-  console.log(`🔍 [DEBUG] DB rasta iš viso sensorių: ${visiSensoriai.length}`);
-  
-  visiSensoriai.forEach((s, index) => {
-    console.log(`🔍 [DEBUG] Sensorius [${index}]: ID=${s.daviklioID}, TuyaID iš DB="${s.tuyaDeviceId}" (ilgis: ${s.tuyaDeviceId?.length})`);
-  });
-  // ---------------------------
-
-  // Ieškome konkretaus sensoriaus
   const sensoriai = await this.sensoriusRepository.find({
     where: { tuyaDeviceId: devId },
   });
 
-  console.log(`🔍 [DEBUG] Rasta atitikmenų pagal tikslų devId "${devId}": ${sensoriai.length}`);
-
-  if (sensoriai.length === 0) {
-    console.warn(`⚠️ [DEBUG] Sensorius su devId "${devId}" DB nerastas.`);
-    return;
-  }
+  if (sensoriai.length === 0) return;
 
   for (const s of sensoriai) {
-    console.log(`✅ [DEBUG] Dirbama su sensoriaus ID: ${s.daviklioID}`);
+    const aktyvusIvykis = await this.dataSource.query(
+      `SELECT ivykioID FROM ivykis WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL LIMIT 1`,
+      [s.daviklioID]
+    );
+
+    if (aktyvusIvykis.length > 0) {
+      console.log(`🔍 [DEBUG] Sensorius ${s.daviklioID} jau turi aktyvų įvykį, ignoruojame.`);
+      return;
+    }
 
     try {
       await this.sensoriusRepository.update(s.daviklioID, { fk_statusas: 2 });
       
-      const insertResult = await this.dataSource.query(
+      await this.dataSource.query(
         `INSERT INTO ivykis (pradzios_laikas, fk_sensorius) VALUES (NOW(), ?)`,
         [s.daviklioID],
       );
-      console.log(`✅ [DEBUG] Įvykis įrašytas. Rezultatas:`, insertResult);
+
+      console.log(`✅ [DEBUG] Naujas įvykis sukurtas sensoriui: ${s.daviklioID}`);
 
       setTimeout(async () => {
         try {
           await this.sensoriusRepository.update(s.daviklioID, { fk_statusas: 1 });
-          const updateResult = await this.dataSource.query(
+          await this.dataSource.query(
             `UPDATE ivykis SET pabaigos_laikas = NOW() 
              WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL 
              ORDER BY ivykioID DESC LIMIT 1`,
             [s.daviklioID],
           );
-          console.log(`✅ [DEBUG] Įvykis baigtas. Rezultatas:`, updateResult);
         } catch (err) {
           console.error('❌ [DEBUG] Klaida baigiant įvykį:', err);
         }
-      }, 10000);
+      }, 100000);
+      
     } catch (dbErr) {
-      console.error(`❌ [DEBUG] Kritinė klaida įrašant įvykį į DB:`, dbErr);
+      console.error(`❌ [DEBUG] Kritinė klaida įrašant įvykį:`, dbErr);
     }
   }
 }
