@@ -172,7 +172,7 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
         } catch (err) {
           console.error('❌ [DEBUG] Klaida baigiant įvykį:', err);
         }
-      }, 100000);
+      }, 10000);
       
     } catch (dbErr) {
       console.error(`❌ [DEBUG] Kritinė klaida įrašant įvykį:`, dbErr);
@@ -181,16 +181,23 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
 }
 
   private async handleNoMotion(devId: string) {
-    const sensorius = await this.sensoriusRepository.findOne({
-      where: { tuyaDeviceId: devId },
+  const sensorius = await this.sensoriusRepository.findOne({
+    where: { tuyaDeviceId: devId },
+  });
+
+  if (sensorius) {
+    await this.sensoriusRepository.update(sensorius.daviklioID, {
+      fk_statusas: 1,
     });
 
-    if (sensorius) {
-      await this.sensoriusRepository.update(sensorius.daviklioID, {
-        fk_statusas: 1,
-      });
-    }
+    const updateResult = await this.dataSource.query(
+      `UPDATE ivykis 
+       SET pabaigos_laikas = NOW() 
+       WHERE fk_sensorius = ? AND pabaigos_laikas IS NULL`,
+      [sensorius.daviklioID]
+    );
   }
+}
 
   // --- CRUD metodai ---
   async findAll() {
