@@ -81,7 +81,7 @@ function EventMapPage() {
       {/* Left Side - Drone Video Feed */}
       <div className="split-left">
         <div className="split-header">
-          <h2>🎥 Live Drone Feed</h2>
+          <h2>Tiesioginė drono transliacija</h2>
           <div className="event-info-badge">
             <span className="event-status-badge">
               {event.endTime ? "Completed" : "Active"}
@@ -100,9 +100,9 @@ function EventMapPage() {
       {/* Right Side - Map and Event Details */}
       <div className="split-right">
         <div className="split-header">
-          <h2>🗺️ Perimeter Map & Event Details</h2>
+          <h2>Perimetro žemėlapis ir įvykio detalės</h2>
           <Link to="/perimeter-map" className="secondary-btn">
-            Back to Map
+            Grįžti į žemėlapį
           </Link>
         </div>
         
@@ -120,37 +120,37 @@ function EventMapPage() {
           {/* Event Details Section */}
           <div className="event-details-section">
             <div className="event-summary-card">
-              <h3>Event Details</h3>
+              <h3>Įvykio detalės</h3>
               <div className="summary-row">
-                <span>Status</span>
+                <span>Statusas</span>
                 <strong className={event.endTime ? "summary-done" : "summary-alert"}>
-                  {event.endTime ? "Completed" : "Active"}
+                  {event.endTime ? "Užbaigtas" : "Aktyvus"}
                 </strong>
               </div>
               <div className="summary-row">
-                <span>Territory</span>
+                <span>Teritorija</span>
                 <strong>{event.territory || "Main Perimeter"}</strong>
               </div>
               {coordinates && (
                 <div className="summary-row">
-                  <span>Coordinates</span>
+                  <span>Koordinatės</span>
                   <strong>({coordinates.x}, {coordinates.y})</strong>
                 </div>
               )}
               <div className="summary-row">
-                <span>Start Time</span>
+                <span>Pradžios laikas</span>
                 <strong>{new Date(event.startTime).toLocaleString("lt-LT")}</strong>
               </div>
               {event.endTime && (
                 <div className="summary-row">
-                  <span>End Time</span>
+                  <span>Pabaigos laikas</span>
                   <strong>{new Date(event.endTime).toLocaleString("lt-LT")}</strong>
                 </div>
               )}
             </div>
 
             <div className="triggered-sensor-list">
-              <h3>Triggered Sensors</h3>
+              <h3>Suaktyvinti sensoriai</h3>
               {sensors.filter((s) => s.status === "triggered").length > 0 ? (
                 sensors
                   .filter((s) => s.status === "triggered")
@@ -159,12 +159,12 @@ function EventMapPage() {
                       <span className="triggered-dot"></span>
                       <div>
                         <strong>{s.label}</strong>
-                        <p>This sensor was triggered during the event.</p>
+                        <p>Šis sensorius buvo suaktyvintas įvykio metu.</p>
                       </div>
                     </div>
                   ))
               ) : (
-                <p className="no-sensors">No sensors triggered for this event.</p>
+                <p className="no-sensors">Nėra suaktyvintų sensorių šiam įvykiui.</p>
               )}
             </div>
           </div>
