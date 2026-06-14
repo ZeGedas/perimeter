@@ -96,6 +96,7 @@ async sendPerimeterAlert(eventId: number) {
     description: event.coordinates
       ? `Koordinatės: ${event.coordinates}`
       : 'Užfiksuotas naujas įvykis sistemoje.',
+    eventId: event.id,
   });
 
   return { message: 'Perspėjimas išsiųstas' };

@@ -33,8 +33,11 @@ export class MailService {
     location?: string;
     timestamp?: string;
     description?: string;
+    eventId?: number;
   }) {
     const subject = `Perimetro perspėjimas: ${details.title}`;
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const eventLink = details.eventId ? `${frontendUrl}/events/${details.eventId}` : null;
 
     const html = `
       <h2>Perimetro perspėjimas</h2>
@@ -42,6 +45,7 @@ export class MailService {
       <p><strong>Vieta:</strong> ${details.location ?? '-'}</p>
       <p><strong>Laikas:</strong> ${details.timestamp ?? new Date().toLocaleString()}</p>
       <p><strong>Aprašymas:</strong> ${details.description ?? '-'}</p>
+      ${eventLink ? `<p><a href="${eventLink}" style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; display: inline-block;">Peržiūrėti įvykį</a></p>` : ''}
     `;
 
     const text = `
@@ -51,6 +55,7 @@ Perimetro perspėjimas
 Vieta: ${details.location ?? '-'}
 Laikas: ${details.timestamp ?? new Date().toLocaleString()}
 Aprašymas: ${details.description ?? '-'}
+${eventLink ? `\nPežiūrėti įvykį: ${eventLink}` : ''}
     `;
 
     return this.sendMail(to, subject, html, text);
