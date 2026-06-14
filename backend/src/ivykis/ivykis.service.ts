@@ -10,7 +10,7 @@ export class IvykisService {
 
 async create(createIvykiDto: CreateIvykiDto) {
     const pradziosLaikas = createIvykiDto.pradzios_laikas ?? new Date();
-
+    console.log('EMAIL TEST');
     const result = await this.dataSource.query(
       `
       INSERT INTO ivykis (pradzios_laikas, pabaigos_laikas, koordinates, fk_sensorius, fk_dronas)

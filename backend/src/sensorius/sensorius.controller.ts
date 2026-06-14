@@ -31,4 +31,5 @@ export class SensoriusController {
   remove(@Param('id') id: string) {
     return this.sensoriusService.remove(+id);
   }
+  
 }

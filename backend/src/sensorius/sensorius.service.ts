@@ -6,6 +6,7 @@ import { Sensorius } from './entities/sensorius.entity';
 import axios from 'axios';
 import * as crypto from 'crypto';
 import { CreateSensoriusDto } from './dto/create-sensorius.dto';
+import { DroneGateway } from '../sensorius/drone.gateway';
 
 @Injectable()
 export class SensoriusService implements OnModuleInit, OnModuleDestroy {
@@ -23,6 +24,7 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
     private readonly sensoriusRepository: Repository<Sensorius>,
     private readonly configService: ConfigService,
     private readonly dataSource: DataSource,
+    private readonly droneGateway: DroneGateway, 
   ) {
     this.accessId = this.configService.get<string>('TUYA_ACCESS_ID')!;
     this.accessSecret = this.configService.get<string>('TUYA_ACCESS_SECRET')!;
@@ -176,6 +178,22 @@ export class SensoriusService implements OnModuleInit, OnModuleDestroy {
         console.log(
           `[DEBUG] Naujas įvykis sukurtas sensoriui: ${s.daviklioID}`,
         );
+
+        // DRONO SUŽADINIMAS
+        try {
+          console.log('[DEBUG] Naujas įvykis sukurtas sensoriui:', s.daviklioID);
+
+        // SIUNČIAM SIGNALĄ FRONTENDUI
+        this.droneGateway.emitDroneRequest({
+          sensorId: s.daviklioID,
+          x: 33,
+          y: -32,
+        });
+
+          console.log('[DEBUG] Dronas išsiųstas į koordinatę (33, -32)');
+        } catch (err) {
+          console.error('[DEBUG] Nepavyko paleisti drono:', err);
+        }
 
         setTimeout(async () => {
           try {

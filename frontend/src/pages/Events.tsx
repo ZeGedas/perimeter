@@ -22,6 +22,9 @@ function Events() {
   const [status, setStatus] = useState("");
   const [expandedEventId, setExpandedEventId] = useState<number | null>(null);
   const [showHiddenEvent, setShowHiddenEvent] = useState(false);
+  const droneSocketRef = useRef<any>(null);
+  //const [liveEventId, setLiveEventId] = useState<number | null>(null);
+  const LIVE_EVENT_ID = 1;
 
   // Hardcoded test events
   const testEvents = [
@@ -106,23 +109,81 @@ function Events() {
     return () => clearInterval(interval);
   }, []);
 
-    useEffect(() => {
-    const handler = async () => {
-      setShowHiddenEvent(true);
+  useEffect(() => {
+    droneSocketRef.current = io("http://localhost:3000/drone", {
+      transports: ["websocket"],
+    });
+
+    const socket = droneSocketRef.current;
+
+    socket.on("connect", () => {
+      console.log("Drone socket connected");
+    });
+
+    socket.on("drone-request", async (payload: any) => {
+      console.log("DRONE REQUEST:", payload);
+
+      // payload dabar VISADA yra čia
+      if (!payload) {
+        console.warn("Empty payload received");
+        return;
+      }
+
+      const ok = window.confirm(
+        `Ar iškviesti droną į (${payload.x}, ${payload.y})?`
+      );
+
+      if (!ok) return;
+
+      try {
+        const res = await fetch("http://localhost:3000/webots/fly", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            x: payload.x,
+            y: payload.y,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error("Request failed");
+        }
+
+        console.log("Drone sent");
+      } catch (err) {
+        console.error(err);
+        alert("Nepavyko susisiekti su dronu");
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+  
+  useEffect(() => {
+    const handler = async (event: any) => {
+      const { x, y } = event.detail;
+
+      const ok = window.confirm('Ar iškviesti droną?');
+
+      if (!ok) return;
 
       try {
         await fetch("http://localhost:3000/webots/fly", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ x: 33, y: -32 })
+          body: JSON.stringify({ x, y })
         });
+
+        console.log("Drone sent");
       } catch {
         alert("Nepavyko susisiekti su dronų serveriu");
       }
     };
 
-    window.addEventListener("SECRET_FLY_TRIGGER", handler);
-    return () => window.removeEventListener("SECRET_FLY_TRIGGER", handler);
+    window.addEventListener("DRONE_REQUEST", handler);
+    return () => window.removeEventListener("DRONE_REQUEST", handler);
   }, []);
 
   const hiddenEvent: EventItem = {
@@ -135,10 +196,21 @@ function Events() {
     status: "Aktyvus"
   };
 
+  const liveEvent: EventItem = {
+    id: LIVE_EVENT_ID,
+    title: "LIVE EVENT - Current Feed",
+    territory: "Real Time",
+    startTime: new Date().toISOString(),
+    endTime: null,
+    coordinates: "33, -32",
+    status: "Aktyvus",
+  };
+
+
   const allEvents = [
-    ...(showHiddenEvent ? [hiddenEvent] : []),
+    liveEvent,
     ...testEvents,
-    ...events
+    ...events,
   ];
 
   return (
@@ -202,7 +274,7 @@ function Events() {
                       {/* Expandable Content */}
                       {isExpanded && (
                         <div className="alert-item-expanded">
-                          {event.id === 999 ? (
+                          {event.id === LIVE_EVENT_ID ? (
                             <LiveVideoFeed />
                           ) : event.id === 998 ? (
                             <RecordedVideoFeed eventId={event.id} />
@@ -218,7 +290,7 @@ function Events() {
                 })
               ) : (
                 <div className="empty-state">
-                  <p>📭 No events found</p>
+                  <p>No events found</p>
                 </div>
               )}
             </div>
@@ -409,7 +481,7 @@ function RecordedVideoFeed({ eventId }: { eventId: number }) {
   return (
     <div>
       <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <strong>📹 Nufilmuota medžiaga (Event #{eventId})</strong>
+        <strong>Nufilmuota medžiaga (Event #{eventId})</strong>
         <div>
           <button 
             onClick={() => setIsPlaying(!isPlaying)}
